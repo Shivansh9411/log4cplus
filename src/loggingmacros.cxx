@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    loggingmacros.cxx
 // Created: 4/2010
@@ -48,33 +50,21 @@ static std::streamsize const default_width = macros_oss_defaults.width ();
 void
 clear_tostringstream (tostringstream & os)
 {
-    os.clear ();
-    os.str (internal::empty_str);
-    os.setf (default_flags);
-    os.fill (default_fill);
-    os.precision (default_precision);
-    os.width (default_width);
-#if defined (LOG4CPLUS_WORKING_LOCALE)
-    std::locale glocale = std::locale ();
-    if (os.getloc () != glocale)
-        os.imbue (glocale);
-#endif // defined (LOG4CPLUS_WORKING_LOCALE)
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 log4cplus::tostringstream &
 get_macro_body_oss ()
 {
-    tostringstream & oss = internal::get_ptd ()->macros_oss;
-    clear_tostringstream (oss);
-    return oss;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 log4cplus::helpers::snprintf_buf &
 get_macro_body_snprintf_buf ()
 {
-    return internal::get_ptd ()->snprintf_buf;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -83,8 +73,7 @@ macro_forced_log (log4cplus::Logger const & logger,
     log4cplus::LogLevel log_level, log4cplus::tchar const * msg,
     char const * filename, int line, char const * func)
 {
-    macro_forced_log (logger, log_level,
-        internal::get_ptd ()->macros_str = msg, filename, line, func);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -93,25 +82,14 @@ macro_forced_log (log4cplus::Logger const & logger,
     log4cplus::LogLevel log_level, log4cplus::tstring_view const & msg,
     char const * filename, int line, char const * func)
 {
-    log4cplus::spi::InternalLoggingEvent & ev
-        = internal::get_ptd ()->forced_log_ev;
-    ev.setLoggingEvent (logger.getName (), log_level, msg, filename, line,
-        func);
-    logger.forcedLog (ev);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 #if defined (LOG4CPLUS_WITH_UNIT_TESTS)
 CATCH_TEST_CASE ("Macros", "[macros]")
 {
-    CATCH_SECTION ("LOG4CPLUS_MACRO_LOG_LOCATION")
-    {
-        char const * file = __FILE__;
-        // The following variables all have to be on the same line!
-        int const line = __LINE__; LOG4CPLUS_MACRO_LOG_LOCATION (loc);
-        CATCH_REQUIRE_THAT (loc.file_name (), Catch::Matchers::Equals (file));
-        CATCH_REQUIRE (loc.line () == line);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 } // CATCH_TEST_CASE
 
 #endif // defined (LOG4CPLUS_WITH_UNIT_TESTS)

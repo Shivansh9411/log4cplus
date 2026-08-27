@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    loggerimpl.cxx
 // Created: 6/2001
@@ -40,6 +42,7 @@ LoggerImpl::LoggerImpl(const log4cplus::tstring_view& name_, Hierarchy& h)
     additive(true),
     hierarchy(h)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -53,47 +56,21 @@ LoggerImpl::~LoggerImpl() = default;
 void
 LoggerImpl::callAppenders(const InternalLoggingEvent& event)
 {
-    int writes = 0;
-    for(const LoggerImpl* c = this; c != nullptr; c=c->parent.get()) {
-        writes += c->appendLoopOnAppenders(event);
-        if(!c->additive) {
-            break;
-        }
-    }
-
-    // No appenders in hierarchy, warn user only once.
-    if(!hierarchy.emittedNoAppenderWarning && writes == 0) {
-        helpers::getLogLog().error(
-            LOG4CPLUS_TEXT("No appenders could be found for logger (")
-            + getName()
-            + LOG4CPLUS_TEXT(")."));
-        helpers::getLogLog().error(
-            LOG4CPLUS_TEXT("Please initialize the log4cplus system properly."));
-        hierarchy.emittedNoAppenderWarning = true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LoggerImpl::closeNestedAppenders()
 {
-    SharedAppenderPtrList appenders = getAllAppenders();
-    for (auto & appenderPtr : appenders)
-    {
-        Appender & appender = *appenderPtr;
-        if (! appender.isClosed())
-            appender.close();
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 LoggerImpl::isEnabledFor(LogLevel loglevel) const
 {
-    if(hierarchy.disableValue >= loglevel) {
-        return false;
-    }
-    return loglevel >= getChainedLogLevel();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -104,54 +81,42 @@ LoggerImpl::log(LogLevel loglevel,
                 int line,
                 const char* function)
 {
-    if(isEnabledFor(loglevel)) {
-        forcedLog(loglevel, message, file, line, function ? function : "");
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LoggerImpl::log(spi::InternalLoggingEvent const & ev)
 {
-    if (isEnabledFor(ev.getLogLevel ()))
-        forcedLog(ev);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LogLevel
 LoggerImpl::getChainedLogLevel() const
 {
-    for(const LoggerImpl *c=this; c != nullptr; c=c->parent.get()) {
-        if(c->ll != NOT_SET_LOG_LEVEL) {
-            return c->ll;
-        }
-    }
-
-    helpers::getLogLog().error(
-        LOG4CPLUS_TEXT("LoggerImpl::getChainedLogLevel()- No valid LogLevel found"),
-        true);
-    return NOT_SET_LOG_LEVEL;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Hierarchy&
 LoggerImpl::getHierarchy() const
 {
-    return hierarchy;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 LoggerImpl::getAdditivity() const
 {
-    return additive;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LoggerImpl::setAdditivity(bool additive_)
 {
-    additive = additive_;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -162,18 +127,14 @@ LoggerImpl::forcedLog(LogLevel loglevel,
                       int line,
                       const char* function)
 {
-    spi::InternalLoggingEvent & ev = internal::get_ptd ()->forced_log_ev;
-    assert (function);
-    ev.setLoggingEvent (this->getName(), loglevel, message, file, line,
-        function);
-    callAppenders(ev);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LoggerImpl::forcedLog(spi::InternalLoggingEvent const & ev)
 {
-    callAppenders(ev);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

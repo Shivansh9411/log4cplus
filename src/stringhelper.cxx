@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    stringhelper.cxx
 // Created: 4/2003
@@ -66,12 +68,7 @@ namespace log4cplus::helpers
 void
 clear_mbstate (std::mbstate_t & mbs)
 {
-    // Initialize/clear mbstate_t type.
-    // XXX: This is just a hack that works. The shape of mbstate_t varies
-    // from single unsigned to char[128]. Without some sort of initialization
-    // the codecvt::in/out methods randomly fail because the initial state is
-    // random/invalid.
-    std::memset (&mbs, 0, sizeof (std::mbstate_t));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -81,43 +78,28 @@ static
 void
 tostring_internal (std::string & ret, wchar_t const * src, std::size_t size)
 {
-    ret.resize(size);
-    for (std::size_t i = 0; i < size; ++i)
-    {
-        std::char_traits<wchar_t>::int_type src_int
-            = std::char_traits<wchar_t>::to_int_type (src[i]);
-        ret[i] = src_int <= 127
-            ? std::char_traits<char>::to_char_type (src_int)
-            : '?';
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 std::string
 tostring(const std::wstring_view & src)
 {
-    std::string ret;
-    tostring_internal (ret, src.data (), src.size ());
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 std::string
 tostring(const std::wstring& src)
 {
-    std::string ret;
-    tostring_internal (ret, src.c_str (), src.size ());
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 std::string
 tostring(wchar_t const * src)
 {
-    assert (src);
-    std::string ret;
-    tostring_internal (ret, src, std::wcslen (src));
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -125,43 +107,28 @@ static
 void
 towstring_internal (std::wstring & ret, char const * src, std::size_t size)
 {
-    ret.resize(size);
-    for (std::size_t i = 0; i < size; ++i)
-    {
-        std::char_traits<char>::int_type src_int
-            = std::char_traits<char>::to_int_type (src[i]);
-        ret[i] = src_int <= 127
-            ? std::char_traits<wchar_t>::to_char_type (src_int)
-            : L'?';
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 std::wstring
 towstring(const std::string_view & src)
 {
-    std::wstring ret;
-    towstring_internal (ret, src.data (), src.size ());
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 std::wstring
 towstring(const std::string& src)
 {
-    std::wstring ret;
-    towstring_internal (ret, src.c_str (), src.size ());
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 std::wstring
 towstring(char const * src)
 {
-    assert (src);
-    std::wstring ret;
-    towstring_internal (ret, src, std::strlen (src));
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #endif // LOG4CPLUS_POOR_MANS_CHCONV
@@ -176,14 +143,8 @@ struct toupper_func
     tchar
     operator () (tchar ch) const
     {
-        return std::char_traits<tchar>::to_char_type (
-#ifdef UNICODE
-            std::towupper
-#else
-            std::toupper
-#endif
-            (std::char_traits<tchar>::to_int_type (ch)));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -192,14 +153,8 @@ struct tolower_func
     tchar
     operator () (tchar ch) const
     {
-        return std::char_traits<tchar>::to_char_type (
-#ifdef UNICODE
-            std::towlower
-#else
-            std::tolower
-#endif
-            (std::char_traits<tchar>::to_int_type (ch)));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -209,34 +164,28 @@ struct tolower_func
 tchar
 toUpper (tchar ch)
 {
-    return toupper_func () (ch);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 tstring
 toUpper(const tstring_view& s)
 {
-    tstring ret;
-    std::transform(s.begin(), s.end(), std::back_inserter (ret),
-        toupper_func ());
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 tchar
 toLower (tchar ch)
 {
-    return tolower_func () (ch);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 tstring
 toLower(const tstring_view& s)
 {
-    tstring ret;
-    std::transform(s.begin(), s.end(), std::back_inserter (ret),
-        tolower_func ());
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -252,19 +201,13 @@ struct test
 
     static void run_one (IntType value = 123)
     {
-        tostringstream oss;
-        oss.imbue (std::locale ("C"));
-        oss << +value;
-
-        CATCH_REQUIRE (convertIntegerToString (value) == oss.str ());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static void run ()
     {
-        test<IntType>::run_one ();
-        test<IntType>::run_one (limits::min ());
-        test<IntType>::run_one (limits::max ());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 } // namespace
@@ -272,244 +215,7 @@ struct test
 
 CATCH_TEST_CASE( "Strings helpers", "[strings]" )
 {
-    CATCH_SECTION ("empty_str is empty")
-    {
-        CATCH_REQUIRE (internal::empty_str.empty ());
-    }
-
-    CATCH_SECTION ("tokenize")
-    {
-        std::vector<tstring> tokens;
-
-        CATCH_SECTION ("collapse tokens")
-        {
-            CATCH_SECTION ("1")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens));
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION ("1,2")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1,2");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("2") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens), false);
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION ("1,2,3")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1,2,3");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("3") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens));
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION ("1,,2,,,3")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1,,2,,,3");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("3") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens));
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION ("1,,2,,,3,")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1,,2,,,3,");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("3") } };
-                tokenize (str, LOG4CPLUS_TEXT (','), std::back_inserter (tokens));
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION ("1,,2,,,3,,")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1,,2,,,3,,");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("3") } };
-                tokenize (str, LOG4CPLUS_TEXT (','), std::back_inserter (tokens));
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-        }
-
-        CATCH_SECTION ("do not collapse tokens")
-        {
-            CATCH_SECTION ("1")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens));
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION ("1,2")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1,2");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("2") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens), false);
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION ("1,2,3")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1,2,3");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("3") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens), false);
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION ("1,,2,,,3")
-            {
-                tstring const str = LOG4CPLUS_TEXT ("1,,2,,,3");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("3") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens), false);
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-
-            CATCH_SECTION (",1,,2,,,3,")
-            {
-                tstring const str = LOG4CPLUS_TEXT (",1,,2,,,3,");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("3") },
-                    { LOG4CPLUS_TEXT ("") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens), false);
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION (",1,,2,,,3,,")
-            {
-                tstring const str = LOG4CPLUS_TEXT (",1,,2,,,3,,");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("3") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens), false);
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-
-            CATCH_SECTION (",,1,,2,,,3,,")
-            {
-                tstring const str = LOG4CPLUS_TEXT (",,1,,2,,,3,,");
-                std::vector<tstring> const expected_tokens = {
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("1") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("2") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("3") },
-                    { LOG4CPLUS_TEXT ("") },
-                    { LOG4CPLUS_TEXT ("") } };
-                tokenize (str, LOG4CPLUS_TEXT (','),
-                    std::back_inserter (tokens), false);
-                CATCH_REQUIRE (tokens == expected_tokens);
-            }
-        }
-    }
-
-    CATCH_SECTION ("convert integer to string")
-    {
-
-#define LOG4CPLUS_GEN_TEST(TYPE)                \
-        CATCH_SECTION (#TYPE)                   \
-        {                                       \
-            test<TYPE>::run ();                 \
-        }
-
-        LOG4CPLUS_GEN_TEST (char)
-        LOG4CPLUS_GEN_TEST (unsigned char)
-        LOG4CPLUS_GEN_TEST (signed char)
-        LOG4CPLUS_GEN_TEST (short)
-        LOG4CPLUS_GEN_TEST (unsigned short)
-        LOG4CPLUS_GEN_TEST (int)
-        LOG4CPLUS_GEN_TEST (unsigned int)
-        LOG4CPLUS_GEN_TEST (long)
-        LOG4CPLUS_GEN_TEST (unsigned long)
-        LOG4CPLUS_GEN_TEST (long long)
-        LOG4CPLUS_GEN_TEST (unsigned long long)
-#undef LOG4CPLUS_GEN_TEST
-    }
-
-    CATCH_SECTION ("join strings")
-    {
-        tstring const items[] = {
-            { LOG4CPLUS_TEXT ("1") },
-            { LOG4CPLUS_TEXT ("2") },
-            { LOG4CPLUS_TEXT ("3") } };
-        tstring result;
-
-        CATCH_SECTION ("1")
-        {
-            helpers::join (result, std::begin (items), items + 1,
-                LOG4CPLUS_TEXT (','));
-            CATCH_REQUIRE (result == LOG4CPLUS_TEXT ("1"));
-        }
-
-        CATCH_SECTION ("1,2")
-        {
-            helpers::join (result, std::begin (items), items + 2,
-                LOG4CPLUS_TEXT (","));
-            CATCH_REQUIRE (result == LOG4CPLUS_TEXT ("1,2"));
-        }
-
-        CATCH_SECTION ("1,2,3")
-        {
-            helpers::join (result, std::begin (items), items + 3,
-                LOG4CPLUS_TEXT (','));
-            CATCH_REQUIRE (result == LOG4CPLUS_TEXT ("1,2,3"));
-        }
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 #endif
 

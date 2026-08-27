@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    env.h
@@ -83,7 +85,7 @@ get_process_id ()
 pid_t
 get_process_id ()
 {
-    return getpid ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #else

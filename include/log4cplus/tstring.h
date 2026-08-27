@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    tstring.h
@@ -52,20 +54,20 @@ struct tstring_hash
     std::size_t
     operator () (tchar const * str) const noexcept
     {
-        return std::hash<tstring_view>{} (str);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     std::size_t
     operator () (tstring_view str) const noexcept
     {
-        return std::hash<tstring_view>{} (str);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     std::size_t
     operator () (tstring const & str) const noexcept
     {
-        return std::hash<tstring>{} (str);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -73,7 +75,7 @@ inline
 std::string
 tostring (char const * str)
 {
-    return std::string (str);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 template <typename SV>
@@ -91,21 +93,21 @@ inline
 std::string
 tostring (std::string const & str)
 {
-    return str;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 inline
 std::string const &
 tostring (std::string & str)
 {
-    return str;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 inline
 std::string
 tostring (std::string && str)
 {
-    return std::move (str);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -113,7 +115,7 @@ inline
 std::wstring
 towstring (wchar_t const * str)
 {
-    return std::wstring (str);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 template <typename SV>
@@ -124,28 +126,28 @@ std::enable_if_t<
     std::wstring>
 towstring (SV const & sv)
 {
-    return std::wstring (sv);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 inline
 std::wstring
 towstring (std::wstring const & str)
 {
-    return str;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 inline
 std::wstring const &
 towstring (std::wstring & str)
 {
-    return str;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 inline
 std::wstring
 towstring (std::wstring && str)
 {
-    return std::move (str);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

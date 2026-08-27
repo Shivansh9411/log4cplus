@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 //  Copyright (C) 2009-2017, Vaclav Haisman. All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without modifica-
@@ -54,8 +56,8 @@ struct device_type_traits
     device_type
     unwrap (device_type x)
     {
-        return x;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -82,8 +84,8 @@ struct device_type_traits<std::shared_ptr<T> >
     T &
     unwrap (device_type const & ptr)
     {
-        return *ptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -108,19 +110,25 @@ public:
     DeviceAppender (D & d, bool close_device = true)
         : device (d)
         , close_flag (close_device)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template <typename D>
     DeviceAppender (boost::shared_ptr<D> const & d, bool close_device = true)
         : device (d)
         , close_flag (close_device)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template <typename D>
     DeviceAppender (std::shared_ptr<D> const & d, bool close_device = true)
         : device (d)
         , close_flag (close_device)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template <typename D>
     DeviceAppender (D & d, const helpers::Properties & props)
@@ -128,8 +136,8 @@ public:
         , device (d)
         , close_flag (true)
     {
-        props.getBool (close_flag, LOG4CPLUS_TEXT ("CloseDevice"));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template <typename D>
     DeviceAppender (boost::shared_ptr<D> const & d,
@@ -138,8 +146,8 @@ public:
         , device (d)
         , close_flag (true)
     {
-        props.getBool (close_flag, LOG4CPLUS_TEXT ("CloseDevice"));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template <typename D>
     DeviceAppender (std::shared_ptr<D> const & d,
@@ -148,8 +156,8 @@ public:
         , device (d)
         , close_flag (true)
     {
-        props.getBool (close_flag, LOG4CPLUS_TEXT ("CloseDevice"));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     DeviceAppender (DeviceAppender const &) = delete;
     DeviceAppender & operator = (DeviceAppender const &) = delete;
@@ -164,19 +172,16 @@ public:
     void
     close () override
     {
-        if (close_flag)
-            boost::iostreams::close (device_traits::unwrap (device));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 protected:
     virtual
     void
     append (log4cplus::spi::InternalLoggingEvent const & event) override
     {
-        tstring & str = formatEvent (event);
-        boost::iostreams::write (device_traits::unwrap (device),
-            str.c_str (), str.size ());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     device_type device;
     bool close_flag;
@@ -188,7 +193,7 @@ inline
 SharedAppenderPtr
 make_device_appender (T & d, bool close_device = true)
 {
-    return SharedAppenderPtr (new DeviceAppender<T> (d, close_device));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -197,7 +202,7 @@ inline
 SharedAppenderPtr
 make_device_appender (T & d, const helpers::Properties & props)
 {
-    return SharedAppenderPtr (new DeviceAppender<T> (d, props));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -229,8 +234,7 @@ SharedAppenderPtr
 make_device_appender_sp (std::shared_ptr<T> const & p,
     bool close_device = true)
 {
-    return SharedAppenderPtr (
-        new DeviceAppender<std::shared_ptr<T> > (p, close_device));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -240,8 +244,7 @@ SharedAppenderPtr
 make_device_appender_sp (std::shared_ptr<T> const & p,
     const helpers::Properties & props)
 {
-    return SharedAppenderPtr (
-        new DeviceAppender<std::shared_ptr<T> > (p, props));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

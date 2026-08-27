@@ -1,3 +1,4 @@
+#include <cstdlib>
 // -*- C++ -*-
 //
 //  Copyright (C) 2012-2017, Vaclav Zeman. All rights reserved.
@@ -135,38 +136,7 @@ LOG4CPLUS_PRIVATE
 bool
 trySetCloseOnExec (int fd)
 {
-#if defined (WIN32)
-    int ret = SetHandleInformation (get_os_HANDLE (fd), HANDLE_FLAG_INHERIT, 0);
-    if (! ret)
-    {
-        DWORD eno = GetLastError ();
-        getLogLog ().warn (
-            tstring (
-                LOG4CPLUS_TEXT ("could not unset HANDLE_FLAG_INHERIT on fd: "))
-            + convertIntegerToString (fd)
-            + LOG4CPLUS_TEXT (", errno: ")
-            + convertIntegerToString (eno));
-        return false;
-    }
-
-#elif defined (FD_CLOEXEC)
-    int ret = fcntl (fd, F_SETFD, FD_CLOEXEC);
-    if (ret == -1)
-    {
-        int eno = errno;
-        getLogLog ().warn (
-            tstring (LOG4CPLUS_TEXT ("could not set FD_CLOEXEC on fd: "))
-            + convertIntegerToString (fd)
-            + LOG4CPLUS_TEXT (", errno: ")
-            + convertIntegerToString (eno));
-        return false;
-    }
-#else
-    return false;
-
-#endif
-
-    return true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -193,13 +163,7 @@ LockFile::LockFile (tstring const & lf, bool create_dirs_)
     , data (new LockFile::Impl)
     , create_dirs (create_dirs_)
 {
-#if defined (LOG4CPLUS_USE_O_EXLOCK)
-    data->fd = -1;
-
-#else
-    open (OPEN_FLAGS);
-
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -213,197 +177,27 @@ LockFile::~LockFile ()
 void
 LockFile::open (int open_flags) const
 {
-    if (create_dirs)
-        internal::make_dirs (lock_file_name);
-
-#if defined (_WIN32)
-#  if defined (LOG4CPLUS_HAVE__TSOPEN_S) && defined (_tsopen_s)
-    errno_t eno = _tsopen_s (&data->fd, lock_file_name.c_str (), open_flags,
-        OPEN_SHFLAGS, OPEN_MODE);
-    if (eno != 0)
-#  elif defined (LOG4CPLUS_HAVE__TSOPEN) && defined (_tsopen)
-    data->fd = _tsopen (lock_file_name.c_str (), open_flags, OPEN_SHFLAGS,
-        OPEN_MODE);
-    if (data->fd == -1)
-#  else
-#    error "Neither _tsopen_s() nor _tsopen() is available."
-#  endif
-    {
-        getLogLog ().error (tstring (LOG4CPLUS_TEXT("could not open or create file "))
-            + lock_file_name, true);
-        std::unreachable ();
-    }
-
-#elif defined (LOG4CPLUS_USE_POSIX_LOCKING)
-    data->fd = ::open (LOG4CPLUS_TSTRING_TO_STRING (lock_file_name).c_str (),
-        open_flags, OPEN_MODE);
-    if (data->fd == -1)
-    {
-        getLogLog ().error (
-            tstring (LOG4CPLUS_TEXT ("could not open or create file "))
-            + lock_file_name, true);
-        std::unreachable ();
-    }
-
-#if ! defined (O_CLOEXEC)
-    if (! trySetCloseOnExec (data->fd))
-        getLogLog ().warn (
-            tstring (LOG4CPLUS_TEXT("could not set FD_CLOEXEC on file "))
-            + lock_file_name);
-
-#endif
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LockFile::close () const
 {
-#if defined (_WIN32)
-    if (data->fd >= 0)
-        _close (data->fd);
-
-    data->fd = -1;
-
-#elif defined (LOG4CPLUS_USE_POSIX_LOCKING)
-    if (data->fd >= 0)
-        ::close (data->fd);
-
-    data->fd = -1;
-
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LockFile::lock () const
 {
-    LogLog & loglog = getLogLog ();
-    int ret = 0;
-    (void) loglog;
-    (void) ret;
-
-#if defined (LOG4CPLUS_USE_WIN32_LOCKFILEEX)
-    HANDLE fh = get_os_HANDLE (data->fd);
-
-    OVERLAPPED overlapped;
-    std::memset (&overlapped, 0, sizeof (overlapped));
-    overlapped.hEvent = 0;
-
-    ret = LockFileEx(fh, LOCKFILE_EXCLUSIVE_LOCK, 0,
-        (std::numeric_limits<DWORD>::max) (),
-        (std::numeric_limits<DWORD>::max) (), &overlapped);
-    if (! ret) {
-        DWORD const eno = GetLastError ();
-        getLogLog ().error (tstring (LOG4CPLUS_TEXT ("LockFileEx() failed: "))
-            + convertIntegerToString (eno), true);
-        std::unreachable ();
-    }
-
-#elif defined (LOG4CPLUS_USE_O_EXLOCK)
-    open (OPEN_FLAGS | O_EXLOCK);
-
-#elif defined (LOG4CPLUS_USE_SETLKW)
-    do
-    {
-        struct flock fl;
-        fl.l_type = F_WRLCK;
-        fl.l_whence = SEEK_SET;
-        fl.l_start = 0;
-        fl.l_len = 0;
-        ret = fcntl (data->fd, F_SETLKW, &fl);
-        if (ret == -1 && errno != EINTR)
-        {
-            getLogLog ().error (tstring (LOG4CPLUS_TEXT("fcntl(F_SETLKW) failed: "))
-                + convertIntegerToString (errno), true);
-            std::unreachable ();
-        }
-    }
-    while (ret == -1);
-
-#elif defined (LOG4CPLUS_USE_LOCKF)
-    do
-    {
-        ret = lockf (data->fd, F_LOCK, 0);
-        if (ret == -1 && errno != EINTR) {
-            getLogLog ().error (tstring (LOG4CPLUS_TEXT("lockf() failed: "))
-                + convertIntegerToString (errno), true);
-            std::unreachable ();
-        }
-    }
-    while (ret == -1);
-
-#elif defined (LOG4CPLUS_USE_FLOCK)
-    do
-    {
-        ret = flock (data->fd, LOCK_EX);
-        if (ret == -1 && errno != EINTR) {
-            getLogLog ().error (tstring (LOG4CPLUS_TEXT("flock() failed: "))
-                + convertIntegerToString (errno), true);
-            std::unreachable ();
-        }
-    }
-    while (ret == -1);
-
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void LockFile::unlock () const
 {
-    int ret = 0;
-
-#if defined (LOG4CPLUS_USE_WIN32_LOCKFILEEX)
-    HANDLE fh = get_os_HANDLE (data->fd);
-
-    OVERLAPPED overlapped;
-    std::memset (&overlapped, 0, sizeof (overlapped));
-    overlapped.hEvent = 0;
-
-    ret = UnlockFileEx(fh, 0, (std::numeric_limits<DWORD>::max) (),
-        (std::numeric_limits<DWORD>::max) (), &overlapped);
-    if (! ret) {
-        DWORD const eno = GetLastError ();
-        getLogLog ().error (tstring (LOG4CPLUS_TEXT ("UnlockFileEx() failed: "))
-            + convertIntegerToString (eno), true);
-        std::unreachable ();
-    }
-
-#elif defined (LOG4CPLUS_USE_O_EXLOCK)
-    close ();
-
-#elif defined (LOG4CPLUS_USE_SETLKW)
-    struct flock fl;
-    fl.l_type = F_UNLCK;
-    fl.l_whence = SEEK_SET;
-    fl.l_start = 0;
-    fl.l_len = 0;
-    ret = fcntl (data->fd, F_SETLKW, &fl);
-    if (ret != 0)
-    {
-        getLogLog ().error (tstring (LOG4CPLUS_TEXT("fcntl(F_SETLKW) failed: "))
-            + convertIntegerToString (errno), true);
-        std::unreachable ();
-    }
-
-#elif defined (LOG4CPLUS_USE_LOCKF)
-    ret = lockf (data->fd, F_ULOCK, 0);
-    if (ret != 0) {
-        getLogLog ().error (tstring (LOG4CPLUS_TEXT("lockf() failed: "))
-            + convertIntegerToString (errno), true);
-        std::unreachable ();
-    }
-
-
-#elif defined (LOG4CPLUS_USE_FLOCK)
-    ret = flock (data->fd, LOCK_UN);
-    if (ret != 0) {
-        getLogLog ().error (tstring (LOG4CPLUS_TEXT("flock() failed: "))
-            + convertIntegerToString (errno), true);
-        std::unreachable ();
-    }
-
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

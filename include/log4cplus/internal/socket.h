@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    socket.h
@@ -115,8 +117,8 @@ struct addrinfo_deleter
     void
     operator () (struct addrinfo * ptr) const
     {
-        freeaddrinfo(ptr);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -125,13 +127,8 @@ struct socket_closer
     void
     operator () (os_socket_type s)
     {
-        if (s >= 0)
-        {
-            int const eno = errno;
-            close(s);
-            errno = eno;
-        }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 #endif
@@ -143,11 +140,15 @@ struct socket_holder
 
     socket_holder()
         : sock(INVALID_OS_SOCKET_VALUE)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     socket_holder(os_socket_type s)
         : sock(s)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ~socket_holder()
     {
@@ -157,19 +158,14 @@ struct socket_holder
     void
     reset(os_socket_type s = INVALID_OS_SOCKET_VALUE)
     {
-        if (sock != INVALID_OS_SOCKET_VALUE)
-            socket_closer()(sock);
-
-        sock = s;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     os_socket_type
     detach()
     {
-        os_socket_type s = sock;
-        sock = INVALID_OS_SOCKET_VALUE;
-        return s;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     socket_holder(socket_holder &&) = delete;
     socket_holder(socket_holder const &) = delete;
@@ -183,7 +179,7 @@ static inline
 os_socket_type
 to_os_socket (SOCKET_TYPE const & x)
 {
-    return static_cast<os_socket_type>(x);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -191,7 +187,7 @@ static inline
 SOCKET_TYPE
 to_log4cplus_socket (os_socket_type const & x)
 {
-    return static_cast<SOCKET_TYPE>(x);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -199,7 +195,7 @@ static inline
 void
 set_last_socket_error (int err)
 {
-    errno = err;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -207,7 +203,7 @@ static inline
 int
 get_last_socket_error ()
 {
-    return errno;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

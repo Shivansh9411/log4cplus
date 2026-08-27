@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    factory.h
@@ -162,23 +164,21 @@ namespace log4cplus {
              *  owns <code>object</code>.)
              */
             bool put(std::unique_ptr<T> object) {
-                 bool putValResult = putVal(object->getTypeName(), object.get());
-                 object.release();
-                 return putValResult;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /**
              * Used to retrieve an object from the registry.  (The registry
              * owns the returned pointer.)
              */
             T* get(const log4cplus::tstring& name) const {
-                return static_cast<T*>(getVal(name));
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         protected:
             virtual void deleteObject(void *object) const {
-                delete static_cast<T*>(object);
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
         };
 
 
@@ -216,12 +216,14 @@ namespace log4cplus {
         public:
             LocalFactoryBase (tchar const * n)
                 : name (n)
-            { }
+            {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             virtual log4cplus::tstring const & getTypeName() const
             {
-                return name;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         private:
             log4cplus::tstring name;
@@ -237,12 +239,14 @@ namespace log4cplus {
 
             FactoryTempl (tchar const * n)
                 : LocalFactoryBase<ProductFactoryBase> (n)
-            { }
+            {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             virtual ProductPtr createObject (helpers::Properties const & props)
             {
-                return ProductPtr (new LocalProduct (props));
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
         };
 
 

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    logger.cxx
 // Created: 6/2001
@@ -34,7 +36,7 @@ Logger
 DefaultLoggerFactory::makeNewLoggerInstance (
     const log4cplus::tstring_view & name, Hierarchy& h)
 {
-    return Logger (makeNewLoggerImplInstance(name, h));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -42,7 +44,7 @@ spi::LoggerImpl *
 DefaultLoggerFactory::makeNewLoggerImplInstance(
     const log4cplus::tstring_view& name, Hierarchy& h)
 {
-    return new spi::LoggerImpl (name, h);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -53,28 +55,28 @@ DefaultLoggerFactory::makeNewLoggerImplInstance(
 Hierarchy &
 Logger::getDefaultHierarchy ()
 {
-    return log4cplus::getDefaultHierarchy ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 Logger::exists (const log4cplus::tstring_view & name)
 {
-    return getDefaultHierarchy().exists(name);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LoggerList
 Logger::getCurrentLoggers ()
 {
-    return getDefaultHierarchy ().getCurrentLoggers ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Logger
 Logger::getInstance (const log4cplus::tstring_view& name)
 {
-    return getDefaultHierarchy().getInstance(name);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -82,21 +84,21 @@ Logger
 Logger::getInstance (const log4cplus::tstring_view& name,
     spi::LoggerFactory& factory)
 {
-    return getDefaultHierarchy().getInstance(name, factory);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Logger
 Logger::getRoot ()
 {
-    return getDefaultHierarchy ().getRoot ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::shutdown ()
 {
-    getDefaultHierarchy ().shutdown ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -110,8 +112,7 @@ Logger::Logger () LOG4CPLUS_NOEXCEPT = default;
 Logger::Logger (spi::LoggerImpl * ptr) LOG4CPLUS_NOEXCEPT
     : value (ptr)
 {
-    if (value)
-        value->addReference ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -119,16 +120,14 @@ Logger::Logger (const Logger& rhs) LOG4CPLUS_NOEXCEPT
     : spi::AppenderAttachable (rhs)
     , value (rhs.value)
 {
-    if (value)
-        value->addReference ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Logger &
 Logger::operator = (const Logger& rhs) LOG4CPLUS_NOEXCEPT
 {
-    Logger (rhs).swap (*this);
-    return *this;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -143,8 +142,7 @@ Logger::Logger (Logger && rhs) LOG4CPLUS_NOEXCEPT
 Logger &
 Logger::operator = (Logger && rhs) LOG4CPLUS_NOEXCEPT
 {
-    Logger (std::move (rhs)).swap (*this);
-    return *this;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -162,86 +160,77 @@ Logger::~Logger ()
 void
 Logger::swap (Logger & other) LOG4CPLUS_NOEXCEPT
 {
-    std::swap (value, other.value);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Logger
 Logger::getParent () const
 {
-    if (value->parent)
-        return Logger (value->parent.get ());
-    else
-    {
-        helpers::getLogLog().error(
-            LOG4CPLUS_TEXT("********* This logger has no parent: ")
-            + getName());
-        return *this;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::addAppender (SharedAppenderPtr newAppender)
 {
-    value->addAppender(newAppender);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 SharedAppenderPtrList
 Logger::getAllAppenders ()
 {
-    return value->getAllAppenders();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 SharedAppenderPtr
 Logger::getAppender (const log4cplus::tstring& name)
 {
-    return value->getAppender (name);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::removeAllAppenders ()
 {
-    value->removeAllAppenders ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::removeAppender (SharedAppenderPtr appender)
 {
-    value->removeAppender(appender);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::removeAppender (const log4cplus::tstring& name)
 {
-    value->removeAppender (name);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::assertion (bool assertionVal, const log4cplus::tstring_view& msg) const
 {
-    if (! assertionVal)
-        log (FATAL_LOG_LEVEL, msg, nullptr, -1);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::closeNestedAppenders () const
 {
-    value->closeNestedAppenders ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 Logger::isEnabledFor (LogLevel ll) const
 {
-    return value->isEnabledFor (ll);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -249,14 +238,14 @@ void
 Logger::log (LogLevel ll, const log4cplus::tstring_view& message,
     const char* file, int line, const char* function) const
 {
-    value->log (ll, message, file, line, function ? function : "");
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::log (spi::InternalLoggingEvent const & ev) const
 {
-    value->log (ev);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -264,70 +253,70 @@ void
 Logger::forcedLog (LogLevel ll, const log4cplus::tstring_view& message,
     const char* file, int line, const char* function) const
 {
-    value->forcedLog (ll, message, file, line, function ? function : "");
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::forcedLog (spi::InternalLoggingEvent const & ev) const
 {
-    value->forcedLog (ev);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::callAppenders (const spi::InternalLoggingEvent& event) const
 {
-    value->callAppenders (event);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LogLevel
 Logger::getChainedLogLevel () const
 {
-    return value->getChainedLogLevel ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LogLevel
 Logger::getLogLevel() const
 {
-    return value->getLogLevel ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::setLogLevel (LogLevel ll)
 {
-    value->setLogLevel (ll);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Hierarchy &
 Logger::getHierarchy () const
 {
-    return value->getHierarchy ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 log4cplus::tstring const &
 Logger::getName () const
 {
-    return value->getName ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 Logger::getAdditivity () const
 {
-    return value->getAdditivity ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Logger::setAdditivity (bool additive)
 {
-    value->setAdditivity (additive);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #ifndef LOG4CPLUS_HELPERS_SOURCE_LOCATION_
 #define LOG4CPLUS_HELPERS_SOURCE_LOCATION_
 
@@ -31,7 +33,9 @@ public:
         : file_ (_file)
         , function_ (_function)
         , line_ (_line)
-    { }
+    {
+    
+}
 
 #if defined (__cpp_lib_source_location) && __cpp_lib_source_location >= 201907L
     static consteval SourceLocation current (
@@ -49,20 +53,20 @@ public:
     char const *
     file_name () const noexcept
     {
-        return file_;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     char const *
     function_name () const noexcept
     {
-        return function_;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     int
     line () const noexcept
     {
-        return line_;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 private:
     char const * file_;

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 //
 //  Copyright (C) 2024, Vaclav Haisman. All rights reserved.
@@ -39,7 +41,7 @@ BaseEventCounter::~BaseEventCounter ()
 std::size_t
 BaseEventCounter::record_event ()
 {
-    return ++event_count;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 //
@@ -50,7 +52,9 @@ SteadyClockGate::SteadyClockGate (SteadyClockGate::Duration pause_duration_)
     : pause_duration {pause_duration_}
     , timeout_point {SteadyClockGate::Clock::now ()}
     , prev_timeout_point {timeout_point}
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 SteadyClockGate::~SteadyClockGate ()
@@ -60,33 +64,7 @@ SteadyClockGate::~SteadyClockGate ()
 bool
 SteadyClockGate::latch_open (SteadyClockGate::Info & info)
 {
-    std::size_t count = event_count.load ();
-    if (count == 0)
-        return false;
-
-    if (! mtx.try_lock ())
-        // Someone else has this locked.
-        return false;
-
-    // We have the lock. Attach it to the guard.
-    log4cplus::thread::SimpleMutexGuard guard;
-    guard.attach (mtx);
-
-    auto const now = Clock::now ();
-    if (now >= timeout_point
-        // Has anything changed since the first check
-        // at the start of the function?
-        && (count = event_count.load ()) > 0)
-    {
-        info.count = count;
-        info.time_span = now - prev_timeout_point;
-        prev_timeout_point = now;
-        timeout_point += pause_duration;
-
-        return true;
-    }
-
-    return false;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

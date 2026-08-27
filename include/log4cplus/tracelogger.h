@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    tracelogger.h
@@ -57,20 +59,16 @@ public:
         : logger(std::move (l)), msg(std::move (_msg)), file(_location.file_name ()),
           function(_location.function_name ()), line(_location.line ())
     {
-        if (logger.isEnabledFor(TRACE_LOG_LEVEL))
-            logger.forcedLog(TRACE_LOG_LEVEL, LOG4CPLUS_TEXT("ENTER: ") + msg,
-                file, line, function);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     TraceLogger(Logger l, log4cplus::tstring _msg,
         const char* _file, int _line, char const * _function)
         : logger(std::move (l)), msg(std::move (_msg)), file(_file),
           function(_function), line(_line)
     {
-        if (logger.isEnabledFor(TRACE_LOG_LEVEL))
-            logger.forcedLog(TRACE_LOG_LEVEL, LOG4CPLUS_TEXT("ENTER: ") + msg,
-                file, line, function);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ~TraceLogger()
     {

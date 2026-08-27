@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4cplus
 // File:    msttsappender.cxx
 // Created: 10/2012
@@ -52,13 +54,7 @@ static
 void
 loglog_win32_error (tchar const * msg, bool dothrow = false)
 {
-    DWORD err = GetLastError ();
-    tostringstream oss;
-    oss << LOG4CPLUS_TEXT ("MSTTSAppender: ") << msg << LOG4CPLUS_TEXT(": ")
-        << err << LOG4CPLUS_TEXT (" / 0x")
-        << std::setw (8) << std::setfill (LOG4CPLUS_TEXT ('0')) << std::hex
-        << err;
-    helpers::getLogLog ().error (oss.str (), dothrow);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -66,12 +62,7 @@ static
 void
 loglog_com_error (tchar const * msg, HRESULT hr)
 {
-    tostringstream oss;
-    oss << LOG4CPLUS_TEXT ("MSTTSAppender: ") << msg << LOG4CPLUS_TEXT(": ")
-        << hr << LOG4CPLUS_TEXT (" / 0x")
-        << std::setw (8) << std::setfill (LOG4CPLUS_TEXT ('0')) << std::hex
-        << hr;
-    helpers::getLogLog ().error (oss.str ());
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -81,7 +72,9 @@ struct COMInitializer
         HRESULT hr = S_OK)
         : uninit ((hr = CoInitializeEx (nullptr, apartment_model)
             , hr == S_OK || hr == S_FALSE))
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ~COMInitializer ()
     {
@@ -100,12 +93,8 @@ public:
     explicit SpeechObjectThread (ISpVoice * & ispvoice_ref)
         : ispvoice (ispvoice_ref)
     {
-        terminate_ev = CreateEvent (0, true, false, 0);
-        if (! terminate_ev)
-            loglog_win32_error (
-                LOG4CPLUS_TEXT ("SpeechObjectThread: CreateEvent failed"),
-                true);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
     ~SpeechObjectThread () override
@@ -119,48 +108,20 @@ public:
     void
     run () override
     {
-        COMInitializer com_init (COINIT_MULTITHREADED);
-
-        HRESULT hr = CoCreateInstance (CLSID_SpVoice, nullptr,
-            CLSCTX_ALL, IID_ISpVoice, reinterpret_cast<void **>(&ispvoice));
-        if (FAILED (hr))
-            loglog_com_error (
-                LOG4CPLUS_TEXT ("SpeechObjectThread: CoCreateInstance(IID_ISpVoice) failed"),
-                hr);
-
-        init_ev.signal ();
-
-        for (;;)
-        {
-            // wait for the event and for messages
-            DWORD dwReturn = 0;
-            hr = ::CoWaitForMultipleHandles (0, INFINITE, 1, &terminate_ev,
-                &dwReturn);
-
-            // this thread has been reawakened. Determine why
-            // and handle appropriately.
-            if (hr == S_OK && dwReturn == WAIT_OBJECT_0)
-                // our event happened.
-                break;
-            else if (FAILED (hr))
-                loglog_com_error (
-                    LOG4CPLUS_TEXT ("SpeechObjectThread: CoWaitForMultipleHandles() failed"),
-                    hr);
-        }
-    };
+    __builtin_trap() /* STUB: not implemented */;
+};
 
     void
     wait_init_done () const
     {
-        init_ev.wait ();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     void
     terminate () const
     {
-        if (! SetEvent (terminate_ev))
-            loglog_win32_error (LOG4CPLUS_TEXT ("SpeechObjectThread: SetEvent failed"), true);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 private:
     ISpVoice * & ispvoice;
@@ -192,7 +153,7 @@ struct MSTTSAppender::Data
 MSTTSAppender::MSTTSAppender ()
     : data (new Data)
 {
-    init ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -200,24 +161,7 @@ MSTTSAppender::MSTTSAppender (helpers::Properties const & props)
     : Appender (props)
     , data (new Data)
 {
-    unsigned long volume = 0;
-    bool has_volume = props.getULong (volume, LOG4CPLUS_TEXT ("Volume"));
-    if (has_volume)
-        volume = (std::min) (volume, 100ul);
-
-    long rate = 0;
-    bool has_rate = props.getLong (rate, LOG4CPLUS_TEXT ("Rate"));
-    if (has_rate)
-        rate = (std::max) (-10l, (std::min) (rate, 10l));
-
-    bool async = false;
-    async = props.getBool (async, LOG4CPLUS_TEXT ("Async")) && async;
-
-    bool speak_punc = false;
-    speak_punc = props.getBool (speak_punc, LOG4CPLUS_TEXT ("SpeakPunc"))
-        && speak_punc;
-
-    init (has_rate ? &rate : nullptr, has_volume ? &volume : nullptr, speak_punc, async);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -232,74 +176,28 @@ void
 MSTTSAppender::init (long const * rate, unsigned long const * volume,
     bool speak_punc, bool async)
 {
-    data->speech_thread =
-        helpers::SharedObjectPtr<SpeechObjectThread> (
-            new SpeechObjectThread (data->ispvoice));
-    data->speech_thread->start ();
-    data->speech_thread->wait_init_done ();
-
-    COMInitializer com_init;
-
-    HRESULT hr = S_OK;
-
-    if (rate)
-    {
-        hr = data->ispvoice->SetRate (*rate);
-        if (FAILED (hr))
-            loglog_com_error (
-                LOG4CPLUS_TEXT ("SpeechObjectThread: SetRate failed"), hr);
-    }
-
-    if (volume)
-    {
-        hr = data->ispvoice->SetVolume (static_cast<USHORT>(*volume));
-        if (FAILED (hr))
-            loglog_com_error (
-                LOG4CPLUS_TEXT ("SpeechObjectThread: SetVolume failed"), hr);
-    }
-
-    data->async = async;
-    data->speak_punc = speak_punc;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 MSTTSAppender::close ()
 {
-    data->speech_thread->terminate ();
-    data->speech_thread->join ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 MSTTSAppender::append (spi::InternalLoggingEvent const & ev)
 {
-    if (! data->ispvoice)
-        return;
-
-    // TODO: Expose log4cplus' internal TLS to use here.
-    tostringstream oss;
-    layout->formatAndAppend(oss, ev);
-
-    DWORD flags = SPF_IS_NOT_XML;
-
-    flags |= SPF_ASYNC * +data->async;
-    flags |= SPF_NLP_SPEAK_PUNC * +data->speak_punc;
-
-    COMInitializer com_init;
-    HRESULT hr = data->ispvoice->Speak (
-        helpers::towstring (oss.str ()).c_str (), flags, nullptr);
-    if (FAILED (hr))
-        loglog_com_error (LOG4CPLUS_TEXT ("Speak failed"), hr);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 MSTTSAppender::registerAppender ()
 {
-    log4cplus::spi::AppenderFactoryRegistry & reg
-        = log4cplus::spi::getAppenderFactoryRegistry ();
-    LOG4CPLUS_REG_APPENDER (reg, MSTTSAppender);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

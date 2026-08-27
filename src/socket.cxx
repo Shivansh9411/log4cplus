@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    socket.cxx
 // Created: 4/2003
@@ -46,6 +48,7 @@ AbstractSocket::AbstractSocket()
       state(SocketState::not_opened),
       err(0)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -55,6 +58,7 @@ AbstractSocket::AbstractSocket(SOCKET_TYPE sock_, SocketState state_, int err_)
       state(state_),
       err(err_)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -80,46 +84,35 @@ AbstractSocket::~AbstractSocket()
 void
 AbstractSocket::close()
 {
-    if (sock != INVALID_SOCKET_VALUE)
-    {
-        closeSocket(sock);
-        sock = INVALID_SOCKET_VALUE;
-        state = SocketState::not_opened;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 AbstractSocket::shutdown()
 {
-    if (sock != INVALID_SOCKET_VALUE)
-        shutdownSocket(sock);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 AbstractSocket::isOpen() const
 {
-    return sock != INVALID_SOCKET_VALUE;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 AbstractSocket &
 AbstractSocket::operator = (AbstractSocket && rhs) LOG4CPLUS_NOEXCEPT
 {
-    swap (rhs);
-    return *this;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 AbstractSocket::swap (AbstractSocket & rhs)
 {
-    using std::swap;
-
-    swap (sock, rhs.sock);
-    swap (state, rhs.state);
-    swap (err, rhs.err);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -129,30 +122,24 @@ AbstractSocket::swap (AbstractSocket & rhs)
 
 Socket::Socket()
     : AbstractSocket()
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 Socket::Socket(const tstring& address, unsigned short port,
     bool udp /*= false*/, bool ipv6 /*= false */)
     : AbstractSocket()
 {
-    sock = connectSocket(address, port, udp, ipv6, state);
-    if (sock == INVALID_SOCKET_VALUE)
-        goto error;
-
-    if (! udp && setTCPNoDelay (sock, true) != 0)
-        goto error;
-
-    return;
-
-error:
-    err = get_last_socket_error ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Socket::Socket(SOCKET_TYPE sock_, SocketState state_, int err_)
     : AbstractSocket(sock_, state_, err_)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 Socket::Socket (Socket && other) LOG4CPLUS_NOEXCEPT
@@ -166,8 +153,7 @@ Socket::~Socket() = default;
 Socket &
 Socket::operator = (Socket && other) LOG4CPLUS_NOEXCEPT
 {
-    swap (other);
-    return *this;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -178,15 +164,7 @@ Socket::operator = (Socket && other) LOG4CPLUS_NOEXCEPT
 bool
 Socket::read(SocketBuffer& buffer)
 {
-    long retval = helpers::read(sock, buffer);
-    if(retval <= 0) {
-        close();
-    }
-    else {
-        buffer.setSize(retval);
-    }
-
-    return (retval > 0);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -194,34 +172,21 @@ Socket::read(SocketBuffer& buffer)
 bool
 Socket::write(const SocketBuffer& buffer)
 {
-    long retval = helpers::write(sock, buffer);
-    if(retval <= 0) {
-        close();
-    }
-
-    return (retval > 0);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 Socket::write(std::size_t bufferCount, SocketBuffer const * const * buffers)
 {
-    long retval = helpers::write(sock, bufferCount, buffers);
-    if (retval <= 0)
-        close ();
-
-    return retval > 0;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 Socket::write(const std::string & buffer)
 {
-    long retval = helpers::write (sock, buffer);
-    if (retval <= 0)
-        close();
-
-    return retval > 0;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -241,16 +206,14 @@ ServerSocket::ServerSocket (ServerSocket && other) LOG4CPLUS_NOEXCEPT
 ServerSocket &
 ServerSocket::operator = (ServerSocket && other) LOG4CPLUS_NOEXCEPT
 {
-    swap (other);
-    return *this;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 ServerSocket::swap (ServerSocket & other)
 {
-    AbstractSocket::swap (other);
-    interruptHandles.swap (other.interruptHandles);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -261,28 +224,14 @@ ServerSocket::swap (ServerSocket & other)
 SOCKET_TYPE
 openSocket(unsigned short port, bool udp, bool ipv6, SocketState& state)
 {
-    return openSocket(log4cplus::internal::empty_str, port, udp, ipv6, state);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 #if defined (LOG4CPLUS_WITH_UNIT_TESTS)
 CATCH_TEST_CASE ("Socket", "[sockets]")
 {
-    CATCH_SECTION ("hostname resolution")
-    {
-        CATCH_SECTION ("FQDN")
-        {
-            auto result = getHostname(true);
-            CATCH_REQUIRE (result.has_value ());
-
-        }
-
-        CATCH_SECTION ("non-FQDN")
-        {
-            auto result = getHostname(false);
-            CATCH_REQUIRE (result.has_value ());
-        }
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 #endif // LOG4CPLUS_WITH_UNIT_TESTS
 

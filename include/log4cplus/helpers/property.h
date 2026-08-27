@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    property.h
@@ -84,8 +86,8 @@ namespace log4cplus {
              */
             std::size_t size() const
             {
-                return data.size();
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /**
              * Searches for the property with the specified key in this property

@@ -42,130 +42,45 @@ namespace log4cplus { namespace helpers { namespace detail {
 
 unsigned int
 win32_acp_code_page ()
-{
-    return GetACP ();
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 unsigned int
 win32_utf8_code_page ()
-{
-    return CP_UTF8;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 bool
 win32_is_utf8_code_page (unsigned int code_page)
-{
-    return code_page == CP_UTF8;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 std::size_t
 win32_code_page_max_char_size (unsigned int code_page, std::error_code & ec)
-{
-    CPINFO cp_info = {};
-    if (! GetCPInfo (code_page, &cp_info))
-    {
-        ec = windows_error ();
-        return 0;
-    }
-
-    ec.clear ();
-    return cp_info.MaxCharSize;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 bool
 win32_is_dbcs_lead_byte (unsigned int code_page, unsigned char ch)
-{
-    return IsDBCSLeadByteEx (code_page, ch) != 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 bool
 win32_acp_path (char const * path, std::wstring & result,
                  std::error_code & ec)
-{
-    if (! path)
-    {
-        ec = std::make_error_code (std::errc::invalid_argument);
-        result.clear ();
-        return false;
-    }
-
-    int const size = MultiByteToWideChar (CP_ACP, 0, path, -1, nullptr, 0);
-    if (! size)
-    {
-        ec = windows_error ();
-        result.clear ();
-        return false;
-    }
-
-    std::vector<wchar_t> buffer (static_cast<std::size_t> (size));
-    if (! MultiByteToWideChar (CP_ACP, 0, path, -1, &buffer[0], size))
-    {
-        ec = windows_error ();
-        result.clear ();
-        return false;
-    }
-
-    ec.clear ();
-    result.assign (&buffer[0]);
-    return true;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 bool
 win32_multibyte_to_wide (unsigned int code_page, char const * input,
                          int input_size, wchar_t * output, int output_size,
                          int & count, std::error_code & ec)
-{
-    count = MultiByteToWideChar (code_page, 0, input, input_size, output,
-                                 output_size);
-    if (! count)
-    {
-        ec = windows_error ();
-        return false;
-    }
-
-    ec.clear ();
-    return true;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 bool
 win32_wide_to_multibyte (unsigned int code_page, wchar_t const * input,
                          int input_size, char * output, int output_size,
                          bool fail_on_best_fit, bool & used_default,
                          int & count, std::error_code & ec)
-{
-    bool const utf8 = win32_is_utf8_code_page (code_page);
-    DWORD const flags = utf8 ? WC_ERR_INVALID_CHARS
-                             : fail_on_best_fit ? WC_NO_BEST_FIT_CHARS : 0;
-    BOOL default_used = FALSE;
-    BOOL * const default_used_ptr = utf8 ? nullptr : &default_used;
-
-    count = WideCharToMultiByte (code_page, flags, input, input_size, output,
-                                 output_size, nullptr, default_used_ptr);
-    if (! count)
-    {
-        ec = windows_error ();
-        used_default = false;
-        return false;
-    }
-
-    ec.clear ();
-    used_default = default_used != FALSE;
-    return true;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 unsigned char
 win32_code_page_default_char (unsigned int code_page, std::error_code & ec)
-{
-    CPINFO cp_info = {};
-    if (! GetCPInfo (code_page, &cp_info))
-    {
-        ec = windows_error ();
-        return 0;
-    }
-
-    ec.clear ();
-    return static_cast<unsigned char> (cp_info.DefaultChar[0]);
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 } } } // namespace log4cplus::helpers::detail
 
@@ -181,51 +96,13 @@ win32_code_page_default_char (unsigned int code_page, std::error_code & ec)
 namespace {
 
 /** @brief Removes a test file if it exists. */
-void erase (wchar_t const * path) {
-    DeleteFileW (path);
-}
+void erase (wchar_t const * path) { __builtin_trap() /* STUB: not implemented */; }
 
 /** @brief Reads a test file as uninterpreted bytes through Win32. */
-std::vector<char> raw_read (wchar_t const * path) {
-    std::vector<char> result;
-    HANDLE const h =
-        CreateFileW (path, GENERIC_READ,
-                     FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                     nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (h == INVALID_HANDLE_VALUE) {
-        return result;
-    }
-    LARGE_INTEGER size = {};
-    if (GetFileSizeEx (h, &size)) {
-        result.resize (static_cast<std::size_t> (size.QuadPart));
-        DWORD got = 0;
-        if (!result.empty ()
-            && !ReadFile (h, &result[0], static_cast<DWORD> (result.size ()),
-                          &got, nullptr)) {
-            result.clear ();
-        } else {
-            result.resize (got);
-        }
-    }
-    CloseHandle (h);
-    return result;
-}
+std::vector<char> raw_read (wchar_t const * path) { __builtin_trap() /* STUB: not implemented */; }
 
 /** @brief Replaces a test file with the supplied uninterpreted bytes. */
-bool raw_write (wchar_t const * path, char const * data, DWORD size) {
-    HANDLE const h =
-        CreateFileW (path, GENERIC_WRITE,
-                     FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                     nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (h == INVALID_HANDLE_VALUE) {
-        return false;
-    }
-    DWORD written = 0;
-    bool const ok =
-        WriteFile (h, data, size, &written, nullptr) && written == size;
-    CloseHandle (h);
-    return ok;
-}
+bool raw_write (wchar_t const * path, char const * data, DWORD size) { __builtin_trap() /* STUB: not implemented */; }
 
 CATCH_TEST_CASE ("An open file can be renamed", "[open][sharing]") {
     // Start with clean source and destination paths and open the source.
@@ -1061,80 +938,14 @@ CATCH_TEST_CASE ("Putback preserves one extracted code unit",
 
 /** @brief Verifies one UTF-8 file round trip for a stream character type. */
 template <typename CharT>
-void typed_round_trip (wchar_t const * name, CharT value) {
-    erase (name);
-
-    // Encode one character of the selected stream type as UTF-8.
-    {
-        log4cplus::helpers::basic_win32_fstream<CharT> fs (
-            name,
-            std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
-        fs.write (&value, 1);
-        fs.close ();
-        CATCH_INFO ("typed UTF-8 output");
-        CATCH_CHECK (!fs.fail ());
-    }
-
-    // Decode the file back into the same stream character type.
-    {
-        log4cplus::helpers::basic_win32_fstream<CharT> fs (
-            name, std::ios_base::in | std::ios_base::binary);
-        CharT actual = 0;
-        fs.read (&actual, 1);
-        CATCH_INFO ("typed UTF-8 round trip");
-        CATCH_CHECK (actual == value);
-        fs.close ();
-    }
-    erase (name);
-}
+void typed_round_trip (wchar_t const * name, CharT value) { __builtin_trap() /* STUB: not implemented */; }
 
 /** @brief Verifies exact UTF-8 bytes and wide-character decoding. */
 template <std::size_t InputSize, std::size_t ExpectedSize>
 void wide_utf8_bytes_test (char const * file_name,
                            wchar_t const (&input)[InputSize],
                            char const (&expected)[ExpectedSize],
-                           char const * description) {
-    DeleteFileA (file_name);
-
-    // Encode the escaped wide input through the custom stream.
-    log4cplus::helpers::win32_wfstream output (
-        file_name,
-        std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
-    CATCH_INFO ("open wide UTF-8 test output");
-    CATCH_CHECK (output.is_open ());
-    output.write (input, InputSize - 1);
-    output.close ();
-    CATCH_INFO ("write wide UTF-8 test output");
-    CATCH_CHECK (!output.fail ());
-
-    // Read with std::ifstream and compare the exact external UTF-8 bytes.
-    std::ifstream bytes (file_name, std::ios_base::in | std::ios_base::binary);
-    CATCH_INFO ("open UTF-8 output with std::ifstream");
-    CATCH_CHECK (bytes.is_open ());
-    std::string const actual ((std::istreambuf_iterator<char> (bytes)),
-                              std::istreambuf_iterator<char> ());
-    std::string const wanted (expected, ExpectedSize - 1);
-    CATCH_INFO (description);
-    CATCH_CHECK (actual == wanted);
-
-    bytes.close ();
-
-    // Decode through the custom wide stream and compare with the original.
-    log4cplus::helpers::win32_wfstream decoded (
-        file_name, std::ios_base::in | std::ios_base::binary);
-    CATCH_INFO ("reopen UTF-8 output as a wide stream");
-    CATCH_CHECK (decoded.is_open ());
-    std::wstring round_trip (InputSize - 1, L'\0');
-    decoded.read (&round_trip[0], InputSize - 1);
-    std::wstring const original (input, InputSize - 1);
-    CATCH_INFO ("UTF-8 output decodes to the original wide string");
-    CATCH_CHECK (
-        (decoded.gcount () == static_cast<std::streamsize> (InputSize - 1)
-         && round_trip == original));
-    decoded.close ();
-
-    DeleteFileA (file_name);
-}
+                           char const * description) { __builtin_trap() /* STUB: not implemented */; }
 
 CATCH_TEST_CASE ("Wide strings have exact UTF-8 representations",
                  "[unicode][round-trip]") {

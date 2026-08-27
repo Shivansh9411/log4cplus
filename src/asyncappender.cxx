@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 //  Copyright (C) 2009-2017, Vaclav Haisman. All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without modifica-
@@ -58,34 +60,15 @@ private:
 QueueThread::QueueThread (AsyncAppenderPtr aai, thread::QueuePtr q)
     : appenders (std::move (aai))
     , queue (std::move (q))
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 void
 QueueThread::run()
 {
-    using ev_buf_type = log4cplus::thread::Queue::queue_storage_type;
-    ev_buf_type ev_buf;
-
-    while (true)
-    {
-        unsigned qflags = queue->get_events (&ev_buf);
-        if (qflags & thread::Queue::EVENT)
-        {
-            auto const ev_buf_end = ev_buf.end ();
-            for (auto it = ev_buf.begin ();
-                it != ev_buf_end; ++it)
-                appenders->appendLoopOnAppenders (*it);
-        }
-
-        if (((thread::Queue::EXIT | thread::Queue::DRAIN
-                | thread::Queue::EVENT) & qflags)
-            == (thread::Queue::EXIT | thread::Queue::DRAIN
-                | thread::Queue::EVENT))
-            continue;
-        else if (thread::Queue::EXIT & qflags)
-            break;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -95,43 +78,14 @@ QueueThread::run()
 AsyncAppender::AsyncAppender (SharedAppenderPtr const & app,
     unsigned queue_len)
 {
-    addAppender (app);
-    init_queue_thread (queue_len);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 AsyncAppender::AsyncAppender (helpers::Properties const & props)
     : Appender (props)
 {
-    tstring const & appender_name (
-        props.getProperty (LOG4CPLUS_TEXT ("Appender")));
-    if (appender_name.empty ())
-    {
-        getErrorHandler ()->error (
-            LOG4CPLUS_TEXT ("Unspecified appender for AsyncAppender."));
-        return;
-    }
-
-    spi::AppenderFactoryRegistry & appender_registry
-        = spi::getAppenderFactoryRegistry ();
-    spi::AppenderFactory * factory = appender_registry.get (appender_name);
-    if (! factory)
-    {
-        helpers::getLogLog ().error (
-            LOG4CPLUS_TEXT ("AsyncAppender::AsyncAppender()")
-            LOG4CPLUS_TEXT (" - Cannot find AppenderFactory: ")
-            + appender_name, true);
-        std::unreachable ();
-    }
-
-    helpers::Properties appender_props = props.getPropertySubset (
-        LOG4CPLUS_TEXT ("Appender."));
-    addAppender (factory->createObject (appender_props));
-
-    unsigned queue_len = 100;
-    props.getUInt (queue_len, LOG4CPLUS_TEXT ("QueueLimit"));
-
-    init_queue_thread (queue_len);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -144,60 +98,21 @@ AsyncAppender::~AsyncAppender ()
 void
 AsyncAppender::init_queue_thread (unsigned queue_len)
 {
-    queue = new thread::Queue (queue_len);
-    queue_thread = new QueueThread (AsyncAppenderPtr (this), queue);
-    queue_thread->start ();
-    helpers::getLogLog ().debug (LOG4CPLUS_TEXT("Queue thread started."));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 AsyncAppender::close ()
 {
-    if (queue)
-    {
-        unsigned ret = queue->signal_exit ();
-        if (ret & (thread::Queue::ERROR_BIT | thread::Queue::ERROR_AFTER))
-            getErrorHandler ()->error (
-                LOG4CPLUS_TEXT ("Error in AsyncAppender::close"));
-    }
-
-    if (queue_thread && queue_thread->isRunning ())
-        queue_thread->join ();
-
-    removeAllAppenders();
-
-    queue_thread = nullptr;
-    queue = nullptr;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 AsyncAppender::append (spi::InternalLoggingEvent const & ev)
 {
-    if (queue_thread && queue_thread->isRunning ())
-    {
-        unsigned ret = queue->put_event (ev);
-        if (ret & (thread::Queue::ERROR_BIT | thread::Queue::ERROR_AFTER))
-        {
-            getErrorHandler ()->error (
-                LOG4CPLUS_TEXT ("Error in AsyncAppender::append,")
-                LOG4CPLUS_TEXT (" event queue has been lost."));
-            // Exit the queue consumer thread without draining
-            // the events queue.
-            queue->signal_exit (false);
-            queue_thread->join ();
-            queue_thread = nullptr;
-            queue = nullptr;
-            appendLoopOnAppenders (ev);
-        }
-    }
-    else
-    {
-        // If the thread has died for any reason, fall back to synchronous
-        // operation.
-        appendLoopOnAppenders (ev);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

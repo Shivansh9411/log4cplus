@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4cplus
 // File:    clfsappender.cxx
 // Created: 5/2012
@@ -55,13 +57,7 @@ static
 void
 loglog_win32_error (tchar const * msg)
 {
-    DWORD err = GetLastError ();
-    tostringstream oss;
-    oss << LOG4CPLUS_TEXT ("CLFSAppender: ") << msg << LOG4CPLUS_TEXT(": ")
-        << err << LOG4CPLUS_TEXT (" / 0x")
-        << std::setw (8) << std::setfill (LOG4CPLUS_TEXT ('0')) << std::hex
-        << err;
-    helpers::getLogLog ().error (oss.str ());
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 } // namespace
@@ -82,7 +78,7 @@ CLFSAppender::CLFSAppender (tstring const & logname, unsigned long logsize,
     unsigned long buffersize)
     : data (new Data)
 {
-    init (logname, logsize, buffersize);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -90,15 +86,7 @@ CLFSAppender::CLFSAppender (helpers::Properties const & props)
     : Appender (props)
     , data (new Data)
 {
-    const tstring& logname = props.getProperty (LOG4CPLUS_TEXT ("LogName"));
-
-    unsigned long logsize = CLFS_APPENDER_INITIAL_LOG_SIZE;
-    props.getULong (logsize, LOG4CPLUS_TEXT ("LogSize"));
-
-    unsigned long buffersize = CLFS_APPENDER_DEFAULT_BUFFER_SIZE;
-    props.getULong (buffersize, LOG4CPLUS_TEXT ("BufferSize"));
-
-    init (logname, logsize, buffersize);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -113,154 +101,28 @@ void
 CLFSAppender::init (tstring const & logname, unsigned long logsize,
     unsigned long buffersize)
 {
-    data->log_name = logname;
-    data->buffer_size = buffersize;
-
-    if (data->log_name.empty ())
-        helpers::getLogLog ().error (
-            LOG4CPLUS_TEXT ("CLFSAppender: empty log name"), true);
-
-    CLFS_MGMT_POLICY log_policy;
-    std::memset (&log_policy, 0, sizeof (log_policy));
-    log_policy.Version = CLFS_MGMT_POLICY_VERSION;
-    log_policy.LengthInBytes = sizeof (log_policy);
-    log_policy.PolicyFlags = 0;
-
-    CLFS_INFORMATION log_info;
-    ULONG info_size = sizeof (log_info);
-    ULONGLONG desired_size;
-    ULONGLONG resulting_size;
-
-    data->log_handle = CreateLogFile (
-        helpers::towstring (data->log_name).c_str (), GENERIC_WRITE | GENERIC_READ,
-        FILE_SHARE_DELETE | FILE_SHARE_WRITE | FILE_SHARE_READ, 0,
-        OPEN_ALWAYS, FILE_ATTRIBUTE_ARCHIVE);
-
-    if (data->log_handle == INVALID_HANDLE_VALUE)
-    {
-        loglog_win32_error (LOG4CPLUS_TEXT ("CreateLogFile()"));
-        goto error;
-    }
-
-    if (! RegisterManageableLogClient (data->log_handle, 0))
-    {
-        loglog_win32_error (LOG4CPLUS_TEXT ("RegisterManageableLogClient()"));
-        goto error;
-    }
-
-
-    if (! GetLogFileInformation (data->log_handle, &log_info, &info_size))
-    {
-        loglog_win32_error (LOG4CPLUS_TEXT ("GetLogFileInformation()"));
-        goto error;
-    }
-
-    if (log_info.TotalContainers == 0)
-    {
-        log_policy.PolicyType = ClfsMgmtPolicyNewContainerSize;
-        log_policy.PolicyParameters.NewContainerSize.SizeInBytes = logsize;
-        if (! InstallLogPolicy (data->log_handle, &log_policy))
-        {
-            loglog_win32_error (
-                LOG4CPLUS_TEXT ("InstallLogPolicy(ClfsMgmtPolicyNewContainerSize)"));
-            goto error;
-        }
-    }
-
-    desired_size = 0;
-    resulting_size = 0;
-    if (! SetLogFileSizeWithPolicy (data->log_handle, &desired_size,
-        &resulting_size))
-    {
-        loglog_win32_error (LOG4CPLUS_TEXT ("SetLogFileSizeWithPolicy()"));
-        goto error;
-    }
-
-    log_policy.PolicyType = ClfsMgmtPolicyAutoGrow;
-    log_policy.PolicyParameters.AutoGrow.Enabled = true;
-    if (! InstallLogPolicy (data->log_handle, &log_policy))
-    {
-        loglog_win32_error (
-            LOG4CPLUS_TEXT ("InstallLogPolicy(ClfsMgmtPolicyAutoGrow)"));
-        goto error;
-    }
-
-    log_policy.PolicyType = ClfsMgmtPolicyGrowthRate;
-    log_policy.PolicyParameters.GrowthRate.AbsoluteGrowthInContainers = 0;
-    log_policy.PolicyParameters.GrowthRate.RelativeGrowthPercentage = 10;
-    if (! InstallLogPolicy (data->log_handle, &log_policy))
-    {
-        loglog_win32_error (
-            LOG4CPLUS_TEXT ("InstallLogPolicy(ClfsMgmtPolicyGrowthRate)"));
-        goto error;
-    }
-
-    // TODO: Get underlying media sector size using GetDiskFreeSpace().
-    // TODO: What are reasonable values for cMaxWriteBuffers
-    // and cMaxReadBuffers?
-    if (! CreateLogMarshallingArea (data->log_handle, 0, 0, 0,
-        data->buffer_size, 8, 1, &data->buffer))
-    {
-        loglog_win32_error (LOG4CPLUS_TEXT ("CreateLogMarshallingArea"));
-        goto error;
-    }
-
-    return;
-
-error:
-    if (data->log_handle != INVALID_HANDLE_VALUE
-        && data->log_handle)
-    {
-        CloseHandle (data->log_handle);
-        data->log_handle = INVALID_HANDLE_VALUE;
-    }
-
-    return;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 CLFSAppender::close ()
 {
-    if (data->log_handle != INVALID_HANDLE_VALUE)
-    {
-        CloseHandle (data->log_handle);
-        data->log_handle = INVALID_HANDLE_VALUE;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 CLFSAppender::append (spi::InternalLoggingEvent const & ev)
 {
-    if (data->log_handle == INVALID_HANDLE_VALUE)
-        return;
-
-    // TODO: Expose log4cplus' internal TLS to use here.
-    tostringstream oss;
-    layout->formatAndAppend(oss, ev);
-
-    tstring str (oss.str ());
-    if ((str.size () + 1) * sizeof (tchar) > data->buffer_size)
-        str.resize (data->buffer_size / sizeof (tchar));
-
-    CLFS_WRITE_ENTRY clfs_write_entry;
-    clfs_write_entry.Buffer = const_cast<tchar *>(str.c_str ());
-    clfs_write_entry.ByteLength
-        = static_cast<ULONG>((str.size () + 1) * sizeof (tchar));
-
-    if (! ReserveAndAppendLog (data->buffer, &clfs_write_entry, 1, 0, 0, 0, 0,
-        CLFS_FLAG_FORCE_APPEND, 0, 0))
-        loglog_win32_error (LOG4CPLUS_TEXT ("ReserveAndAppendLog"));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 CLFSAppender::registerAppender ()
 {
-    log4cplus::spi::AppenderFactoryRegistry & reg
-        = log4cplus::spi::getAppenderFactoryRegistry ();
-    LOG4CPLUS_REG_APPENDER (reg, CLFSAppender);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

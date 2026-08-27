@@ -37,22 +37,18 @@ namespace log4cplus
 ///////////////////////////////////////////////////////////////////////////////
 
 Win32DebugAppender::Win32DebugAppender()
-{
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 Win32DebugAppender::Win32DebugAppender(
     const helpers::Properties& properties)
     : Appender(properties)
-{
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 
 Win32DebugAppender::~Win32DebugAppender()
-{
-    destructorImpl();
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 
@@ -62,9 +58,7 @@ Win32DebugAppender::~Win32DebugAppender()
 
 void
 Win32DebugAppender::close()
-{
-    closed = true;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 
@@ -76,15 +70,7 @@ Win32DebugAppender::close()
 // doAppend() which performs the locking
 void
 Win32DebugAppender::append(const spi::InternalLoggingEvent& event)
-{
-#if defined (__CYGWIN__)
-    cygwin::output_debug_stringW (
-        helpers::towstring (formatEvent (event)).c_str ());
-#else
-    const tchar * s = formatEvent (event).c_str();
-    ::OutputDebugString(s);
-#endif
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 } // namespace log4cplus

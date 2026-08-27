@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    threads.h
@@ -55,7 +57,7 @@ inline
 pthread_t
 getCurrentThreadId ()
 {
-    return pthread_self ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

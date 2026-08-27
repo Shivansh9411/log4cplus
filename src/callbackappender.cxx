@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 //  Copyright (C) 2015-2017, Vaclav Haisman. All rights reserved.
 //
@@ -39,12 +41,16 @@ CallbackAppender::CallbackAppender(log4cplus_log_event_callback_t callback_,
     void * cookie_)
     : callback (callback_)
     , cookie (cookie_)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 CallbackAppender::CallbackAppender(const helpers::Properties& properties)
     : Appender(properties)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 CallbackAppender::~CallbackAppender()
@@ -56,23 +62,14 @@ CallbackAppender::~CallbackAppender()
 void
 CallbackAppender::close()
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 CallbackAppender::append(const spi::InternalLoggingEvent& ev)
 {
-    if (callback)
-    {
-        helpers::Time const & t = ev.getTimestamp();
-        callback(cookie, ev.getMessage().c_str(),
-            ev.getLoggerName().c_str(), ev.getLogLevel(),
-            ev.getThread().c_str(), ev.getThread2().c_str(),
-            static_cast<unsigned long long>(helpers::to_time_t(t)),
-            static_cast<unsigned long>(helpers::microseconds_part(t)),
-            ev.getFile().c_str(),
-            ev.getFunction().c_str(), ev.getLine());
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    threads.cxx
 // Created: 6/2001
@@ -75,12 +77,7 @@ LOG4CPLUS_EXPORT
 void
 blockAllSignals()
 {
-#if defined (LOG4CPLUS_USE_PTHREADS)
-    // Block all signals.
-    sigset_t signal_set;
-    sigfillset (&signal_set);
-    pthread_sigmask (SIG_BLOCK, &signal_set, nullptr);
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -88,7 +85,7 @@ LOG4CPLUS_EXPORT
 void
 yield()
 {
-    std::this_thread::yield();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #if defined(LOG4CPLUS_SINGLE_THREADED)
@@ -104,23 +101,7 @@ LOG4CPLUS_EXPORT
 log4cplus::tstring const &
 getCurrentThreadName()
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    log4cplus::tstring & name = log4cplus::internal::get_thread_name_str ();
-    if (name.empty ()) [[unlikely]]
-    {
-        log4cplus::tostringstream tmp;
-        tmp << impl::getCurrentThreadId ();
-        name = tmp.str ();
-    }
-#else
-    log4cplus::tstring & name = thread_name;
-    if (name.empty()) [[unlikely]]
-    {
-        name = LOG4CPLUS_TEXT("single");
-    }
-#endif
-
-    return name;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -132,28 +113,7 @@ static
 bool
 get_current_thread_name_alt (log4cplus::tostream * s)
 {
-    log4cplus::tostream & os = *s;
-
-#if defined (LOG4CPLUS_USE_PTHREADS) && defined (__linux__) \
-    && defined (LOG4CPLUS_HAVE_GETTID_FUNC)
-    pid_t tid = gettid ();
-    os << tid;
-
-#elif defined (LOG4CPLUS_USE_PTHREADS) && defined (__linux__) \
-    && defined (LOG4CPLUS_HAVE_GETTID)
-    pid_t tid = syscall (SYS_gettid);
-    os << tid;
-
-#elif defined (__CYGWIN__)
-    unsigned long tid = cygwin::get_current_win32_thread_id ();
-    os << tid;
-
-#else
-    os << getCurrentThreadName ();
-
-#endif
-
-    return true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -164,43 +124,17 @@ LOG4CPLUS_EXPORT
 log4cplus::tstring const &
 getCurrentThreadName2()
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    log4cplus::tstring & name = log4cplus::internal::get_thread_name2_str ();
-    if (name.empty ()) [[unlikely]]
-    {
-        log4cplus::tostringstream tmp;
-        get_current_thread_name_alt (&tmp);
-        name = tmp.str ();
-    }
-
-#else
-    log4cplus::tstring & name = thread_name2;
-    if (name.empty()) [[unlikely]]
-    {
-        name = getCurrentThreadName();
-    }
-
-#endif
-
-    return name;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 LOG4CPLUS_EXPORT void setCurrentThreadName(const log4cplus::tstring & name)
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    log4cplus::internal::get_thread_name_str() = name;
-#else
-    thread_name = name;
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 LOG4CPLUS_EXPORT void setCurrentThreadName2(const log4cplus::tstring & name)
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    log4cplus::internal::get_thread_name2_str() = name;
-#else
-    thread_name2 = name;
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -219,11 +153,7 @@ struct SignalsBlocker::SignalsBlockerImpl
 SignalsBlocker::SignalsBlocker ()
     : impl (new SignalsBlocker::SignalsBlockerImpl)
 {
-#if defined (LOG4CPLUS_USE_PTHREADS)
-    sigset_t block_all_set;
-    sigfillset (&block_all_set);
-    (void) pthread_sigmask (SIG_BLOCK, &block_all_set, &impl->signal_set);
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -243,64 +173,29 @@ SignalsBlocker::~SignalsBlocker()
 
 AbstractThread::AbstractThread ()
     : flags (0)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 bool
 AbstractThread::isRunning() const
 {
-    return (flags & fRUNNING) != 0;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 AbstractThread::start()
 {
-    try
-    {
-        flags |= fRUNNING;
-        thread = std::make_unique<std::thread> (
-            [this] (AbstractThreadPtr const & thread_ptr) {
-                    (void) thread_ptr;
-                    blockAllSignals ();
-                    helpers::LogLog & loglog = helpers::getLogLog();
-                    try
-                    {
-                        this->run ();
-                    }
-                    catch (std::exception const & e)
-                    {
-                        tstring err (LOG4CPLUS_TEXT ("threadStartFunc()")
-                            LOG4CPLUS_TEXT ("- run() terminated with an exception: "));
-                        err += LOG4CPLUS_C_STR_TO_TSTRING(e.what());
-                        loglog.warn(err);
-                    }
-                    catch(...)
-                    {
-                        loglog.warn(LOG4CPLUS_TEXT("threadStartFunc()")
-                            LOG4CPLUS_TEXT ("- run() terminated with an exception."));
-                    }
-                    this->flags &= ~fRUNNING;
-                    threadCleanup ();
-                }, AbstractThreadPtr (this));
-    }
-    catch (...)
-    {
-        flags &= ~fRUNNING;
-        throw;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 AbstractThread::join () const
 {
-    if (! thread
-        || (flags & fJOINED) == fJOINED)
-        throw std::logic_error ("this thread is not running");
-
-    thread->join ();
-    flags |= +fJOINED;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

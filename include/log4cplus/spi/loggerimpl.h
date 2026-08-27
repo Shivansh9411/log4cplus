@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    loggerimpl.h
@@ -108,12 +110,16 @@ namespace log4cplus {
              *
              * @return LogLevel - the assigned LogLevel.
              */
-            LogLevel getLogLevel() const { return this->ll; }
+            LogLevel getLogLevel() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /**
              * Set the LogLevel of this Logger.
              */
-            void setLogLevel(LogLevel _ll) { this->ll = _ll; }
+            void setLogLevel(LogLevel _ll) {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /**
              * Return the {@link Hierarchy} where this <code>Logger</code>
@@ -124,7 +130,9 @@ namespace log4cplus {
             /**
              * Return the logger name.
              */
-            log4cplus::tstring const & getName() const { return name; }
+            log4cplus::tstring const & getName() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /**
              * Get the additivity flag for this Logger instance.

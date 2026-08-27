@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 //  Copyright (C) 2010-2017, Vaclav Haisman. All rights reserved.
 //
@@ -208,7 +210,9 @@ template <typename SyncPrim>
 inline
 SyncGuard<SyncPrim>::SyncGuard ()
     : sp (nullptr)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 template <typename SyncPrim>
@@ -216,7 +220,7 @@ inline
 SyncGuard<SyncPrim>::SyncGuard (SyncPrim const & m)
     : sp (&m)
 {
-    sp->lock ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -234,7 +238,7 @@ inline
 void
 SyncGuard<SyncPrim>::lock ()
 {
-    sp->lock ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -243,7 +247,7 @@ inline
 void
 SyncGuard<SyncPrim>::unlock ()
 {
-    sp->unlock ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -252,7 +256,7 @@ inline
 void
 SyncGuard<SyncPrim>::attach (SyncPrim const & m)
 {
-    sp = &m;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -261,16 +265,7 @@ inline
 void
 SyncGuard<SyncPrim>::attach_and_lock (SyncPrim const & m)
 {
-    attach (m);
-    try
-    {
-        lock();
-    }
-    catch (...)
-    {
-        detach ();
-        throw;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -279,7 +274,7 @@ inline
 void
 SyncGuard<SyncPrim>::detach ()
 {
-    sp = 0;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    pointer.h
@@ -61,12 +63,16 @@ namespace log4cplus {
             SharedObject()
                 : access_mutex()
                 , count__(0)
-            { }
+            {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             SharedObject(const SharedObject&)
                 : access_mutex()
                 , count__(0)
-            { }
+            {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             SharedObject(SharedObject &&)
                 : access_mutex()
@@ -77,8 +83,12 @@ namespace log4cplus {
             virtual ~SharedObject();
 
           // Operators
-            SharedObject& operator=(const SharedObject&) LOG4CPLUS_NOEXCEPT { return *this; }
-            SharedObject& operator=(SharedObject &&) LOG4CPLUS_NOEXCEPT { return *this; }
+            SharedObject& operator=(const SharedObject&) LOG4CPLUS_NOEXCEPT {
+    __builtin_trap() /* STUB: not implemented */;
+}
+            SharedObject& operator=(SharedObject &&) LOG4CPLUS_NOEXCEPT {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         public:
             thread::Mutex access_mutex;
@@ -105,14 +115,14 @@ namespace log4cplus {
             SharedObjectPtr(T* realPtr = 0) LOG4CPLUS_NOEXCEPT
                 : pointee(realPtr)
             {
-                addref ();
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             SharedObjectPtr(const SharedObjectPtr& rhs) LOG4CPLUS_NOEXCEPT
                 : pointee(rhs.pointee)
             {
-                addref ();
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             SharedObjectPtr(SharedObjectPtr && rhs) LOG4CPLUS_NOEXCEPT
                 : pointee (std::move (rhs.pointee))
@@ -122,9 +132,8 @@ namespace log4cplus {
 
             SharedObjectPtr & operator = (SharedObjectPtr && rhs) LOG4CPLUS_NOEXCEPT
             {
-                rhs.swap (*this);
-                return *this;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             // Dtor
             ~SharedObjectPtr()
@@ -135,51 +144,63 @@ namespace log4cplus {
 
             // Operators
             bool operator==(const SharedObjectPtr& rhs) const
-            { return (pointee == rhs.pointee); }
+            {
+    __builtin_trap() /* STUB: not implemented */;
+}
             bool operator!=(const SharedObjectPtr& rhs) const
-            { return (pointee != rhs.pointee); }
-            bool operator==(const T* rhs) const { return (pointee == rhs); }
-            bool operator!=(const T* rhs) const { return (pointee != rhs); }
-            T* operator->() const {assert (pointee); return pointee; }
-            T& operator*() const {assert (pointee); return *pointee; }
+            {
+    __builtin_trap() /* STUB: not implemented */;
+}
+            bool operator==(const T* rhs) const {
+    __builtin_trap() /* STUB: not implemented */;
+}
+            bool operator!=(const T* rhs) const {
+    __builtin_trap() /* STUB: not implemented */;
+}
+            T* operator->() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
+            T& operator*() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             SharedObjectPtr& operator=(const SharedObjectPtr& rhs)
             {
-                return this->operator = (rhs.pointee);
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             SharedObjectPtr& operator=(T* rhs)
             {
-                SharedObjectPtr<T> (rhs).swap (*this);
-                return *this;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
           // Methods
-            T* get() const { return pointee; }
+            T* get() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             void swap (SharedObjectPtr & other) LOG4CPLUS_NOEXCEPT
             {
-                std::swap (pointee, other.pointee);
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             typedef T * (SharedObjectPtr:: * unspec_bool_type) () const;
             operator unspec_bool_type () const
             {
-                return pointee ? &SharedObjectPtr::get : 0;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             bool operator ! () const
             {
-                return ! pointee;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         private:
           // Methods
             void addref() const LOG4CPLUS_NOEXCEPT
             {
-                if (pointee)
-                    pointee->addReference();
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
           // Data
             T* pointee;
@@ -192,15 +213,15 @@ namespace log4cplus {
         void
         intrusive_ptr_add_ref (SharedObject const * so)
         {
-            so->addReference();
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         inline
         void
         intrusive_ptr_release (SharedObject const * so)
         {
-            so->removeReference();
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
         //! @}
 
     } // end namespace helpers

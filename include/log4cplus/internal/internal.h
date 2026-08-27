@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    internal.h
@@ -78,11 +80,8 @@ struct gft_scratch_pad
     void
     reset ()
     {
-        uc_q_str_valid = false;
-        q_str_valid = false;
-        s_str_valid = false;
-        ret.clear ();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     log4cplus::tstring q_str;
     log4cplus::tstring uc_q_str;
@@ -147,7 +146,7 @@ inline
 void
 set_ptd (per_thread_data * p)
 {
-    ptd = p;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -155,14 +154,7 @@ inline
 per_thread_data *
 get_ptd (bool alloc = true)
 {
-    if (! ptd && alloc) [[unlikely]]
-        return alloc_ptd ();
-
-    // The assert() does not belong here. get_ptd() might be called by
-    // cleanup code that can handle the returned NULL pointer.
-    //assert (ptd);
-
-    return ptd;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -199,7 +191,7 @@ inline
 tstring &
 get_thread_name_str ()
 {
-    return get_ptd ()->thread_name;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -207,7 +199,7 @@ inline
 tstring &
 get_thread_name2_str ()
 {
-    return get_ptd ()->thread_name2;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -215,7 +207,7 @@ inline
 gft_scratch_pad &
 get_gft_scratch_pad ()
 {
-    return get_ptd ()->gft_sp;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -223,7 +215,7 @@ inline
 appender_sratch_pad &
 get_appender_sp ()
 {
-    return get_ptd ()->appender_sp;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

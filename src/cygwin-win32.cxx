@@ -44,16 +44,12 @@ namespace log4cplus { namespace cygwin {
 
 unsigned long
 get_current_win32_thread_id ()
-{
-    return GetCurrentThreadId ();
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 void
 output_debug_stringW (wchar_t const * str)
-{
-    OutputDebugStringW (str);
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 } } // namespace log4cplus { namespace cygwin {
 

@@ -68,34 +68,24 @@ SimpleMutex::SimpleMutex ()
 
 LOG4CPLUS_INLINE_EXPORT
 SimpleMutex::~SimpleMutex ()
-{ }
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 SimpleMutex::lock () const
-{
-    LOG4CPLUS_THREADED (mtx.lock ());
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 LOG4CPLUS_INLINE_EXPORT
 bool
 SimpleMutex::try_lock () const
-{
-#if defined (LOG4CPLUS_SINGLE_THREADED)
-    return true;
-#else
-    return mtx.try_lock ();
-#endif
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 SimpleMutex::unlock () const
-{
-    LOG4CPLUS_THREADED (mtx.unlock ());
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 //
@@ -110,23 +100,19 @@ Mutex::Mutex ()
 
 LOG4CPLUS_INLINE_EXPORT
 Mutex::~Mutex ()
-{ }
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 Mutex::lock () const
-{
-    LOG4CPLUS_THREADED (mtx.lock ());
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 Mutex::unlock () const
-{
-    LOG4CPLUS_THREADED (mtx.unlock ());
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 //
@@ -145,44 +131,19 @@ Semaphore::Semaphore (unsigned LOG4CPLUS_THREADED (max),
 
 LOG4CPLUS_INLINE_EXPORT
 Semaphore::~Semaphore ()
-{ }
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 Semaphore::unlock () const
-{
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    std::lock_guard<std::mutex> guard (mtx);
-
-    if (val >= max_)
-        LOG4CPLUS_THROW_RTE ("Semaphore::unlock(): val >= max");
-
-    ++val;
-    cv.notify_all ();
-#endif
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 Semaphore::lock () const
-{
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    std::unique_lock<std::mutex> guard (mtx);
-
-    if (val > max_) [[unlikely]]
-        LOG4CPLUS_THROW_RTE ("Semaphore::unlock(): val > max");
-
-    while (val == 0)
-        cv.wait (guard);
-
-    --val;
-
-    if (val >= max_) [[unlikely]]
-        LOG4CPLUS_THROW_RTE ("Semaphore::unlock(): val >= max");
-#endif
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 //
@@ -200,97 +161,31 @@ ManualResetEvent::ManualResetEvent (bool LOG4CPLUS_THREADED (sig))
 
 LOG4CPLUS_INLINE_EXPORT
 ManualResetEvent::~ManualResetEvent ()
-{ }
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 ManualResetEvent::signal () const
-{
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    std::unique_lock<std::mutex> guard (mtx);
-
-    signaled = true;
-    sigcount += 1;
-    cv.notify_all ();
-#endif
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 ManualResetEvent::wait () const
-{
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    std::unique_lock<std::mutex> guard (mtx);
-
-    if (! signaled)
-    {
-        unsigned prev_count = sigcount;
-        do
-        {
-            cv.wait (guard);
-        }
-        while (prev_count == sigcount);
-    }
-#endif
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 bool
 ManualResetEvent::timed_wait (unsigned long LOG4CPLUS_THREADED (msec)) const
-{
-#if defined (LOG4CPLUS_SINGLE_THREADED)
-    return true;
-
-#else
-    std::unique_lock<std::mutex> guard (mtx);
-
-    if (! signaled)
-    {
-        unsigned prev_count = sigcount;
-
-        std::chrono::steady_clock::time_point const wait_until_time
-            = std::chrono::steady_clock::now ()
-            + std::chrono::milliseconds (msec);
-
-        do
-        {
-            int ret = static_cast<int>(
-                cv.wait_until (guard, wait_until_time));
-            switch (ret)
-            {
-            case static_cast<int>(std::cv_status::no_timeout):
-                break;
-
-            case static_cast<int>(std::cv_status::timeout):
-                return false;
-
-            default:
-                guard.unlock ();
-                guard.release ();
-                LOG4CPLUS_THROW_RTE ("ManualResetEvent::timed_wait");
-            }
-        }
-        while (prev_count == sigcount);
-    }
-
-    return true;
-#endif
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 ManualResetEvent::reset () const
-{
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    std::lock_guard<std::mutex> guard (mtx);
-
-    signaled = false;
-#endif
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 //
@@ -299,7 +194,7 @@ ManualResetEvent::reset () const
 
 LOG4CPLUS_INLINE_EXPORT
 SharedMutexImplBase::~SharedMutexImplBase ()
-{ }
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 //
@@ -309,46 +204,36 @@ SharedMutexImplBase::~SharedMutexImplBase ()
 LOG4CPLUS_INLINE_EXPORT
 SharedMutex::SharedMutex ()
     : sm (LOG4CPLUS_THREADED (new impl::SharedMutex))
-{ }
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 SharedMutex::~SharedMutex ()
-{
-    LOG4CPLUS_THREADED (delete static_cast<impl::SharedMutex *>(sm));
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 SharedMutex::rdlock () const
-{
-    LOG4CPLUS_THREADED (static_cast<impl::SharedMutex *>(sm)->rdlock ());
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 SharedMutex::wrlock () const
-{
-    LOG4CPLUS_THREADED (static_cast<impl::SharedMutex *>(sm)->wrlock ());
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 SharedMutex::rdunlock () const
-{
-    LOG4CPLUS_THREADED (static_cast<impl::SharedMutex *>(sm)->rdunlock ());
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 LOG4CPLUS_INLINE_EXPORT
 void
 SharedMutex::wrunlock () const
-{
-    LOG4CPLUS_THREADED (static_cast<impl::SharedMutex *>(sm)->wrunlock ());
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 } } // namespace log4cplus { namespace thread {

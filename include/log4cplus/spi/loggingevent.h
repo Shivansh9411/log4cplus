@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    loggingevent.h
@@ -116,81 +118,63 @@ namespace log4cplus {
              */
             const log4cplus::tstring& getLoggerName() const
             {
-                return loggerName;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /** LogLevel of logging event. */
             LogLevel getLogLevel() const
             {
-                return ll;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /** The nested diagnostic context (NDC) of logging event. */
             const log4cplus::tstring& getNDC() const
             {
-                if (!ndcCached)
-                {
-                    ndc = log4cplus::getNDC().get();
-                    ndcCached = true;
-                }
-                return ndc;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             MappedDiagnosticContextMap const & getMDCCopy () const
             {
-                if (!mdcCached)
-                {
-                    mdc = log4cplus::getMDC().getContext ();
-                    mdcCached = true;
-                }
-                return mdc;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             tstring const & getMDC (tstring const & key) const;
 
             /** The name of thread in which this logging event was generated. */
             const log4cplus::tstring& getThread() const
             {
-                if (! threadCached)
-                {
-                    thread = thread::getCurrentThreadName ();
-                    threadCached = true;
-                }
-                return thread;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             //! The alternative name of thread in which this logging event
             //! was generated.
             const log4cplus::tstring& getThread2() const
             {
-                if (! thread2Cached)
-                {
-                    thread2 = thread::getCurrentThreadName2 ();
-                    thread2Cached = true;
-                }
-                return thread2;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
             /** Time stamp when the event was created. */
             const log4cplus::helpers::Time& getTimestamp() const
             {
-                return timestamp;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /** The is the file where this log statement was written */
             const log4cplus::tstring& getFile() const
             {
-                return file;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             /** The is the line where this log statement was written */
-            int getLine() const { return line; }
+            int getLine() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             log4cplus::tstring const & getFunction () const
             {
-                return function;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             void gatherThreadSpecificData () const;
 

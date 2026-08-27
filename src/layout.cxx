@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    layout.cxx
 // Created: 6/2001
@@ -35,11 +37,7 @@ void
 formatRelativeTimestamp (log4cplus::tostream & output,
     log4cplus::spi::InternalLoggingEvent const & event)
 {
-    auto const duration
-        = event.getTimestamp () - getTTCCLayoutTimeBase ();
-    output << helpers::chrono::duration_cast<
-                  helpers::chrono::duration<long long, std::milli>>(
-                      duration).count ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 //
@@ -49,12 +47,16 @@ formatRelativeTimestamp (log4cplus::tostream & output,
 
 Layout::Layout ()
     : llmCache(getLogLevelManager())
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 Layout::Layout (const log4cplus::helpers::Properties&)
     : llmCache(getLogLevelManager())
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 Layout::~Layout() = default;
@@ -69,7 +71,9 @@ SimpleLayout::SimpleLayout () = default;
 
 SimpleLayout::SimpleLayout (const helpers::Properties& properties)
     : Layout (properties)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 SimpleLayout::~SimpleLayout() = default;
@@ -79,10 +83,7 @@ void
 SimpleLayout::formatAndAppend(log4cplus::tostream& output,
                               const log4cplus::spi::InternalLoggingEvent& event)
 {
-    output << llmCache.toString(event.getLogLevel())
-           << LOG4CPLUS_TEXT(" - ")
-           << event.getMessage()
-           << LOG4CPLUS_TEXT("\n");
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -98,6 +99,7 @@ SimpleLayout::formatAndAppend(log4cplus::tostream& output,
     , category_prefixing (category_prefixing_)
     , context_printing (context_printing_)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -106,10 +108,7 @@ TTCCLayout::TTCCLayout(const log4cplus::helpers::Properties& properties)
     , dateFormat(properties.getProperty (LOG4CPLUS_TEXT("DateFormat"),
             internal::empty_str))
 {
-    properties.getBool (use_gmtime, LOG4CPLUS_TEXT("Use_gmtime"));
-    properties.getBool (thread_printing, LOG4CPLUS_TEXT("ThreadPrinting"));
-    properties.getBool (category_prefixing, LOG4CPLUS_TEXT("CategoryPrefixing"));
-    properties.getBool (context_printing, LOG4CPLUS_TEXT("ContextPrinting"));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -125,76 +124,49 @@ void
 TTCCLayout::formatAndAppend(log4cplus::tostream& output,
                             const log4cplus::spi::InternalLoggingEvent& event)
 {
-     if (dateFormat.empty ())
-         formatRelativeTimestamp (output, event);
-     else
-         output << helpers::getFormattedTime(dateFormat, event.getTimestamp(),
-             use_gmtime);
-
-     if (getThreadPrinting ())
-         output << LOG4CPLUS_TEXT(" [")
-                << event.getThread()
-                << LOG4CPLUS_TEXT("] ");
-     else
-         output << LOG4CPLUS_TEXT(' ');
-
-     output << llmCache.toString(event.getLogLevel())
-            << LOG4CPLUS_TEXT(' ');
-
-     if (getCategoryPrefixing ())
-         output << event.getLoggerName()
-                << LOG4CPLUS_TEXT(' ');
-
-     if (getContextPrinting ())
-         output << LOG4CPLUS_TEXT("<")
-                << event.getNDC()
-                << LOG4CPLUS_TEXT("> ");
-
-     output << LOG4CPLUS_TEXT("- ")
-            << event.getMessage()
-            << LOG4CPLUS_TEXT("\n");
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 TTCCLayout::getThreadPrinting() const
 {
-    return thread_printing;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 TTCCLayout::setThreadPrinting(bool thread_printing_)
 {
-    thread_printing = thread_printing_;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 TTCCLayout::getCategoryPrefixing() const
 {
-    return category_prefixing;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 TTCCLayout::setCategoryPrefixing(bool category_prefixing_)
 {
-    category_prefixing = category_prefixing_;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 TTCCLayout::getContextPrinting() const
 {
-    return context_printing;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 TTCCLayout::setContextPrinting(bool context_printing_)
 {
-    context_printing = context_printing_;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

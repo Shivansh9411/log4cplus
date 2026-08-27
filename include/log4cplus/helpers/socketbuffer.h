@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    socketbuffer.h
@@ -47,11 +49,21 @@ public:
     SocketBuffer& operator= (SocketBuffer const& rhs) = delete;
     virtual ~SocketBuffer();
 
-    char *getBuffer() const { return buffer; }
-    std::size_t getMaxSize() const { return maxsize; }
-    std::size_t getSize() const { return size; }
-    void setSize(std::size_t s) { size = s; }
-    std::size_t getPos() const { return pos; }
+    char *getBuffer() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
+    std::size_t getMaxSize() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
+    std::size_t getSize() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
+    void setSize(std::size_t s) {
+    __builtin_trap() /* STUB: not implemented */;
+}
+    std::size_t getPos() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     unsigned char readByte();
     unsigned short readShort();

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 //  Copyright (C) 2013-2017, Vaclav Zeman. All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without modifica-
@@ -40,7 +42,9 @@ ConnectorThread::ConnectorThread (
     IConnectorThreadClient & client)
     : ctc (client)
     , exit_flag (false)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 ConnectorThread::~ConnectorThread () = default;
@@ -49,76 +53,21 @@ ConnectorThread::~ConnectorThread () = default;
 void
 ConnectorThread::run ()
 {
-    while (true)
-    {
-        trigger_ev.timed_wait (30 * 1000);
-
-        helpers::getLogLog().debug (
-            LOG4CPLUS_TEXT("ConnectorThread::run()- running..."));
-
-        // Check exit condition as the very first thing.
-
-        {
-            thread::MutexGuard guard (access_mutex);
-            if (exit_flag)
-                return;
-            trigger_ev.reset ();
-        }
-
-        // Do not try to re-open already open socket.
-
-        helpers::Socket & client_socket = ctc.ctcGetSocket ();
-        thread::Mutex const & client_access_mutex = ctc.ctcGetAccessMutex ();
-        {
-            thread::MutexGuard guard (client_access_mutex);
-            if (client_socket.isOpen ())
-                continue;
-        }
-
-        // The socket is not open, try to reconnect.
-
-        helpers::Socket new_socket (ctc.ctcConnect ());
-        if (! new_socket.isOpen ())
-        {
-            helpers::getLogLog().error(
-                LOG4CPLUS_TEXT("ConnectorThread::run()")
-                LOG4CPLUS_TEXT("- Cannot connect to server"));
-
-            // Sleep for a short while after unsuccessful connection attempt
-            // so that we do not try to reconnect after each logging attempt
-            // which could be many times per second.
-            std::this_thread::sleep_for (std::chrono::seconds (5));
-
-            continue;
-        }
-
-        // Connection was successful, move the socket into client.
-
-        {
-            thread::MutexGuard guard (client_access_mutex);
-            client_socket = std::move (new_socket);
-            ctc.ctcSetConnected ();
-        }
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 ConnectorThread::terminate ()
 {
-    {
-        thread::MutexGuard guard (access_mutex);
-        exit_flag = true;
-        trigger_ev.signal ();
-    }
-    join ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 ConnectorThread::trigger ()
 {
-    trigger_ev.signal ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

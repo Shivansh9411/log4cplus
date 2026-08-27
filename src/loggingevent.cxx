@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    loggingevent.cxx
 // Created: 6/2003
@@ -53,6 +55,7 @@ InternalLoggingEvent::InternalLoggingEvent(
     , ndcCached(false)
     , mdcCached(false)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -84,6 +87,7 @@ InternalLoggingEvent::InternalLoggingEvent(
     , ndcCached(true)
     , mdcCached(true)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -94,7 +98,9 @@ InternalLoggingEvent::InternalLoggingEvent ()
     , thread2Cached(false)
     , ndcCached(false)
     , mdcCached(false)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 InternalLoggingEvent::InternalLoggingEvent(
@@ -115,6 +121,7 @@ InternalLoggingEvent::InternalLoggingEvent(
     , ndcCached(true)
     , mdcCached(true)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -129,7 +136,7 @@ InternalLoggingEvent::~InternalLoggingEvent() = default;
 unsigned int
 InternalLoggingEvent::getDefaultType()
 {
-    return LOG4CPLUS_DEFAULT_TYPE;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -143,67 +150,35 @@ InternalLoggingEvent::setLoggingEvent (const log4cplus::tstring_view & logger,
     LogLevel loglevel, const log4cplus::tstring_view & msg,
     const char * filename, int fline, const char * function_)
 {
-    // This could be implemented using the swap idiom:
-    //
-    // InternalLoggingEvent (logger, loglevel, msg, filename, fline).swap (*this);
-    //
-    // But that defeats the optimization of using thread local instance
-    // of InternalLoggingEvent to avoid memory allocation.
-
-    loggerName = logger;
-    ll = loglevel;
-    message = msg;
-    timestamp = helpers::now ();
-
-    if (filename)
-        file = LOG4CPLUS_C_STR_TO_TSTRING (filename);
-    else
-        file.clear ();
-
-    if (function_)
-        function = LOG4CPLUS_C_STR_TO_TSTRING (function_);
-    else
-        function.clear ();
-
-    line = fline;
-    threadCached = false;
-    thread2Cached = false;
-    ndcCached = false;
-    mdcCached = false;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 InternalLoggingEvent::setFunction (char const * func)
 {
-    if (func)
-        function = LOG4CPLUS_C_STR_TO_TSTRING (func);
-    else
-        function.clear ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 InternalLoggingEvent::setFunction (log4cplus::tstring_view const & func)
 {
-    if (func.data ())
-        function = func;
-    else
-        function.clear ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 const log4cplus::tstring&
 InternalLoggingEvent::getMessage() const
 {
-    return message;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 unsigned int
 InternalLoggingEvent::getType() const
 {
-    return LOG4CPLUS_DEFAULT_TYPE;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -211,19 +186,14 @@ InternalLoggingEvent::getType() const
 std::unique_ptr<InternalLoggingEvent>
 InternalLoggingEvent::clone() const
 {
-    std::unique_ptr<InternalLoggingEvent> tmp(new InternalLoggingEvent(*this));
-    return tmp;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 tstring const &
 InternalLoggingEvent::getMDC (tstring const & key) const
 {
-    MappedDiagnosticContextMap const & mdc_ = getMDCCopy ();
-    if (auto it = mdc_.find (key); it != mdc_.end ())
-        return it->second;
-    else
-        return internal::empty_str;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -231,40 +201,21 @@ InternalLoggingEvent::getMDC (tstring const & key) const
 InternalLoggingEvent &
 InternalLoggingEvent::operator = (const InternalLoggingEvent& rhs)
 {
-    InternalLoggingEvent (rhs).swap (*this);
-    return *this;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 InternalLoggingEvent::gatherThreadSpecificData () const
 {
-    getNDC ();
-    getMDCCopy ();
-    getThread ();
-    getThread2 ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 InternalLoggingEvent::swap (InternalLoggingEvent & other)
 {
-    using std::swap;
-
-    swap (message, other.message);
-    swap (loggerName, other.loggerName);
-    swap (ll, other.ll);
-    swap (ndc, other.ndc);
-    swap (mdc, other.mdc);
-    swap (thread, other.thread);
-    swap (thread2, other.thread2);
-    swap (timestamp, other.timestamp);
-    swap (file, other.file);
-    swap (function, other.function);
-    swap (line, other.line);
-    swap (threadCached, other.threadCached);
-    swap (thread2Cached, other.thread2Cached);
-    swap (ndcCached, other.ndcCached);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    stringhelper.h
@@ -107,27 +109,8 @@ namespace log4cplus {
             void
             step1 (charType * & it, intType & value)
             {
-                // The sign of the result of the modulo operator is
-                // implementation defined. That's why we work with
-                // positive counterpart instead.  Also, in twos
-                // complement arithmetic the smallest negative number
-                // does not have positive counterpart; the range is
-                // asymmetric.  That's why we handle the case of value
-                // == min() specially here.
-                if (value == (std::numeric_limits<intType>::min) ()) [[unlikely]]
-                {
-                    intType const r = value / 10;
-                    intType const a = (-r) * 10;
-                    intType const mod = -(a + value);
-                    value = -r;
-
-                    *(it - 1)
-                        = static_cast<charType>(LOG4CPLUS_TEXT('0') + mod);
-                    --it;
-                }
-                else
-                    value = -value;
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             static constexpr
             bool
@@ -145,8 +128,8 @@ namespace log4cplus {
             void
             step1 (charType * &, intType &)
             {
-                // This will never be called for unsigned types.
-            }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
             static constexpr
             bool
@@ -162,46 +145,8 @@ namespace log4cplus {
         void
         convertIntegerToString (stringType & str, intType value)
         {
-            typedef std::numeric_limits<intType> intTypeLimits;
-            typedef typename stringType::value_type charType;
-            typedef ConvertIntegerToStringHelper<intType, charType,
-                intTypeLimits::is_signed> HelperType;
-
-            charType buffer[intTypeLimits::digits10 + 2];
-            const std::size_t buffer_size
-                = sizeof (buffer) / sizeof (charType);
-
-            charType * it = &buffer[buffer_size];
-            charType const * const buf_end = &buffer[buffer_size];
-
-            if (value == 0) [[unlikely]]
-            {
-                --it;
-                *it = LOG4CPLUS_TEXT('0');
-            }
-            else
-            {
-                bool const negative = HelperType::is_negative (value);
-                if (negative)
-                    HelperType::step1 (it, value);
-
-                for (; value != 0; --it)
-                {
-                    intType mod = value % 10;
-                    value = value / 10;
-                    *(it - 1) = static_cast<charType>(LOG4CPLUS_TEXT('0')
-                        + mod);
-                }
-
-                if (negative)
-                {
-                    --it;
-                    *it = LOG4CPLUS_TEXT('-');
-                }
-            }
-
-            str.assign (static_cast<charType const *>(it), buf_end);
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
         template<std::integral intType>
@@ -209,10 +154,8 @@ namespace log4cplus {
         tstring
         convertIntegerToString (intType value)
         {
-            tstring result;
-            convertIntegerToString (result, value);
-            return result;
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
         template<std::integral intType>
@@ -220,10 +163,8 @@ namespace log4cplus {
         std::string
         convertIntegerToNarrowString (intType value)
         {
-            std::string result;
-            convertIntegerToString (result, value);
-            return result;
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
         //! Join a list of items into a string.
@@ -252,8 +193,8 @@ namespace log4cplus {
         join (tstring & result, Iterator start, Iterator last,
             tstring_view const & sep)
         {
-            join_worker (result, start, last, sep);
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         //! Join a list of items into a string.
         template <typename Iterator>
@@ -263,8 +204,8 @@ namespace log4cplus {
         join (tstring & result, Iterator start, Iterator last,
             tstring::value_type sep)
         {
-            join_worker (result, start, last, sep);
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
     } // namespace helpers

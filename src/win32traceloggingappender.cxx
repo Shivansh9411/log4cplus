@@ -129,156 +129,37 @@ unsigned provider_ref_count = 0;
 
 trace_event_info
 get_trace_event_info (LogLevel ll)
-{
-    if (ll >= FATAL_LOG_LEVEL)
-        return { trace_event_fatal, "Fatal", trace_level_critical };
-    else if (ll >= ERROR_LOG_LEVEL)
-        return { trace_event_error, "Error", trace_level_error };
-    else if (ll >= WARN_LOG_LEVEL)
-        return { trace_event_warn, "Warn", trace_level_warning };
-    else if (ll >= INFO_LOG_LEVEL)
-        return { trace_event_info_kind, "Info", trace_level_info };
-    else if (ll >= DEBUG_LOG_LEVEL)
-        return { trace_event_debug, "Debug", trace_level_verbose };
-    else
-        return { trace_event_trace, "Trace", trace_level_verbose };
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 void
 append_escaped_mdc_part (tstring & result, tstring const & value)
-{
-    for (tchar ch : value)
-    {
-        if (ch == LOG4CPLUS_TEXT ('\\') || ch == LOG4CPLUS_TEXT ('=')
-            || ch == LOG4CPLUS_TEXT (';'))
-            result += LOG4CPLUS_TEXT ('\\');
-
-        result += ch;
-    }
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 tstring
 serialize_mdc (MappedDiagnosticContextMap const & mdc)
-{
-    tstring result;
-    bool first = true;
-
-    for (auto const & item : mdc)
-    {
-        if (! first)
-            result += LOG4CPLUS_TEXT (';');
-
-        append_escaped_mdc_part (result, item.first);
-        result += LOG4CPLUS_TEXT ('=');
-        append_escaped_mdc_part (result, item.second);
-        first = false;
-    }
-
-    return result;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 trace_timestamp
 make_trace_timestamp (helpers::Time const & timestamp)
-{
-    return {
-        static_cast<std::int64_t> (helpers::to_time_t (timestamp)),
-        static_cast<std::int32_t> (helpers::microseconds_part (timestamp))
-    };
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 bool
 register_trace_logging_provider ()
-{
-    std::lock_guard<std::mutex> guard (provider_mutex);
-
-    if (provider_ref_count == 0)
-    {
-        ULONG const status = TraceLoggingRegister (
-            g_log4cplus_trace_logging_provider);
-        if (status != ERROR_SUCCESS)
-        {
-            helpers::getLogLog ().error (
-                LOG4CPLUS_TEXT ("Win32TraceLoggingAppender: ")
-                LOG4CPLUS_TEXT ("TraceLoggingRegister failed with status ")
-                + helpers::convertIntegerToString (status));
-            return false;
-        }
-    }
-
-    ++provider_ref_count;
-    return true;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 void
 unregister_trace_logging_provider ()
-{
-    std::lock_guard<std::mutex> guard (provider_mutex);
-
-    if (provider_ref_count == 0)
-        return;
-
-    --provider_ref_count;
-    if (provider_ref_count == 0)
-        TraceLoggingUnregister (g_log4cplus_trace_logging_provider);
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 void
 write_trace_logging_event (spi::InternalLoggingEvent const & event)
-{
-    trace_event_info const event_info = get_trace_event_info (
-        event.getLogLevel ());
-    trace_timestamp const timestamp = make_trace_timestamp (
-        event.getTimestamp ());
-    tstring const level_name = getLogLevelManager ().toString (
-        event.getLogLevel ());
-    tstring const mdc = serialize_mdc (event.getMDCCopy ());
-
-    tchar const * const message = event.getMessage ().c_str ();
-    tchar const * const logger = event.getLoggerName ().c_str ();
-    tchar const * const level_name_ptr = level_name.c_str ();
-    std::int32_t const level_value = static_cast<std::int32_t> (
-        event.getLogLevel ());
-    tchar const * const thread = event.getThread ().c_str ();
-    tchar const * const thread2 = event.getThread2 ().c_str ();
-    tchar const * const file = event.getFile ().c_str ();
-    tchar const * const function = event.getFunction ().c_str ();
-    std::int32_t const line = static_cast<std::int32_t> (event.getLine ());
-    tchar const * const ndc = event.getNDC ().c_str ();
-    tchar const * const mdc_ptr = mdc.c_str ();
-
-    switch (event_info.kind)
-    {
-    case trace_event_fatal:
-        LOG4CPLUS_TLG_WRITE ("Fatal", trace_level_critical);
-        break;
-
-    case trace_event_error:
-        LOG4CPLUS_TLG_WRITE ("Error", trace_level_error);
-        break;
-
-    case trace_event_warn:
-        LOG4CPLUS_TLG_WRITE ("Warn", trace_level_warning);
-        break;
-
-    case trace_event_info_kind:
-        LOG4CPLUS_TLG_WRITE ("Info", trace_level_info);
-        break;
-
-    case trace_event_debug:
-        LOG4CPLUS_TLG_WRITE ("Debug", trace_level_verbose);
-        break;
-
-    case trace_event_trace:
-        LOG4CPLUS_TLG_WRITE ("Trace", trace_level_verbose);
-        break;
-    }
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 } // namespace
@@ -286,54 +167,33 @@ write_trace_logging_event (spi::InternalLoggingEvent const & event)
 
 Win32TraceLoggingAppender::Win32TraceLoggingAppender ()
     : provider_registered (false)
-{
-    init ();
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 Win32TraceLoggingAppender::Win32TraceLoggingAppender (
     helpers::Properties const & properties)
     : Appender (properties)
     , provider_registered (false)
-{
-    init ();
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 Win32TraceLoggingAppender::~Win32TraceLoggingAppender ()
-{
-    destructorImpl ();
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 void
 Win32TraceLoggingAppender::init ()
-{
-    provider_registered = register_trace_logging_provider ();
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 void
 Win32TraceLoggingAppender::close ()
-{
-    if (provider_registered)
-    {
-        unregister_trace_logging_provider ();
-        provider_registered = false;
-    }
-
-    closed = true;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 void
 Win32TraceLoggingAppender::append (spi::InternalLoggingEvent const & event)
-{
-    if (! provider_registered)
-        return;
-
-    write_trace_logging_event (event);
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 #if defined (LOG4CPLUS_WITH_UNIT_TESTS)

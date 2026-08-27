@@ -48,72 +48,33 @@ SharedMutex::SharedMutex ()
     , writer_count (0)
     , r (1, 1)
     , reader_count (0)
-{ }
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 inline
 SharedMutex::~SharedMutex ()
-{ }
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 inline
 void
 SharedMutex::rdlock () const
-{
-    MutexGuard m3_guard (m3);
-    SemaphoreGuard r_guard (r);
-    MutexGuard m1_guard (m1);
-    if (reader_count + 1 == 1)
-        w.lock ();
-
-    reader_count += 1;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 inline
 void
 SharedMutex::rdunlock () const
-{
-    MutexGuard m1_guard (m1);
-    if (reader_count - 1 == 0)
-        w.unlock ();
-
-    reader_count -= 1;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 inline
 void
 SharedMutex::wrlock () const
-{
-    {
-        MutexGuard m2_guard (m2);
-        if (writer_count + 1 == 1)
-            r.lock ();
-
-        writer_count += 1;
-    }
-    try
-    {
-        w.lock ();
-    }
-    catch (...)
-    {
-        MutexGuard m2_guard (m2);
-        writer_count -= 1;
-        throw;
-    }
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 inline
 void
 SharedMutex::wrunlock () const
-{
-    w.unlock ();
-    MutexGuard m2_guard (m2);
-    if (writer_count - 1 == 0)
-        r.unlock ();
-
-    writer_count -= 1;
-}
+{ __builtin_trap() /* STUB: not implemented */; }

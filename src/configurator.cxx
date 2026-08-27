@@ -1,3 +1,4 @@
+#include <stdexcept>
 // Module:  LOG4CPLUS
 // File:    configurator.cxx
 // Created: 3/2003
@@ -67,40 +68,8 @@ namespace
     unsigned
     pcflag_to_pflags_encoding (unsigned pcflags)
     {
-        unsigned pflags = 0;
-        switch (pcflags
-            & (PropertyConfigurator::fEncodingMask
-                << PropertyConfigurator::fEncodingShift))
-        {
-#if defined (LOG4CPLUS_HAVE_CODECVT_UTF8_FACET) && defined (UNICODE)
-        case PropertyConfigurator::fUTF8:
-            pflags |= helpers::Properties::fUTF8;
-            break;
-#endif
-
-#if (defined (LOG4CPLUS_HAVE_CODECVT_UTF16_FACET) || defined (WIN32)) \
-    && defined (UNICODE)
-        case PropertyConfigurator::fUTF16:
-            pflags |= helpers::Properties::fUTF16;
-            break;
-#endif
-
-#if defined (LOG4CPLUS_HAVE_CODECVT_UTF32_FACET) && defined (UNICODE)
-        case PropertyConfigurator::fUTF32:
-            pflags |= helpers::Properties::fUTF32;
-            break;
-#endif
-
-        case PropertyConfigurator::fUnspecEncoding:;
-        default:
-            break;
-        }
-
-        if ((pcflags & PropertyConfigurator::fThrow) != 0)
-            pflags |= helpers::Properties::fThrow;
-
-        return pflags;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 } // namespace
 
@@ -117,7 +86,7 @@ PropertyConfigurator::PropertyConfigurator(const tstring& propertyFile,
     , properties(propertyFile, pcflag_to_pflags_encoding (f))
     , flags (f)
 {
-    init();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -128,7 +97,7 @@ PropertyConfigurator::PropertyConfigurator(const helpers::Properties& props,
     , properties( props )
     , flags (f)
 {
-    init();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -139,15 +108,14 @@ PropertyConfigurator::PropertyConfigurator(tistream& propertyStream,
     , properties(propertyStream)
     , flags (f)
 {
-    init();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 PropertyConfigurator::init()
 {
-    replaceEnvironVariables();
-    properties = properties.getPropertySubset( LOG4CPLUS_TEXT("log4cplus.") );
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -163,8 +131,7 @@ void
 PropertyConfigurator::doConfigure(const tstring& file, Hierarchy& h,
     unsigned flags)
 {
-    PropertyConfigurator tmp(file, h, flags);
-    tmp.configure();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -176,61 +143,21 @@ PropertyConfigurator::doConfigure(const tstring& file, Hierarchy& h,
 void
 PropertyConfigurator::configure()
 {
-    // Configure log4cplus internals.
-    bool internal_debugging = false;
-    if (properties.getBool (internal_debugging, LOG4CPLUS_TEXT ("configDebug")))
-        helpers::getLogLog ().setInternalDebugging (internal_debugging);
-
-    bool quiet_mode = false;
-    if (properties.getBool (quiet_mode, LOG4CPLUS_TEXT ("quietMode")))
-        helpers::getLogLog ().setQuietMode (quiet_mode);
-
-    bool disable_override = false;
-    properties.getBool (disable_override, LOG4CPLUS_TEXT ("disableOverride"));
-
-    initializeLog4cplus();
-
-    unsigned int thread_pool_size;
-    if (properties.getUInt (thread_pool_size, LOG4CPLUS_TEXT ("threadPoolSize")))
-        thread_pool_size = (std::min) (thread_pool_size, 1024U);
-    else
-        thread_pool_size = 4;
-
-    setThreadPoolSize (thread_pool_size);
-
-    bool block;
-    if (properties.getBool (block, LOG4CPLUS_TEXT ("threadPoolBlockOnFull")))
-        setThreadPoolBlockOnFull (block);
-
-    unsigned int queue_size_limit;
-    if (properties.getUInt (queue_size_limit, LOG4CPLUS_TEXT ("threadPoolQueueSizeLimit")))
-        setThreadPoolQueueSizeLimit ((std::max) (queue_size_limit, 100u));
-
-    configureAppenders();
-    configureLoggers();
-    configureAdditivity();
-
-    if (disable_override)
-        h.disable (Hierarchy::DISABLE_OVERRIDE);
-
-
-
-    // Erase the appenders so that we are not artificially keeping them "alive".
-    appenders.clear ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 helpers::Properties const &
 PropertyConfigurator::getProperties () const
 {
-    return properties;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 log4cplus::tstring const &
 PropertyConfigurator::getPropertyFilename () const
 {
-    return propertyFilename;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -241,46 +168,14 @@ PropertyConfigurator::getPropertyFilename () const
 void
 PropertyConfigurator::reconfigure()
 {
-    properties = helpers::Properties(propertyFilename);
-    init();
-    configure();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 PropertyConfigurator::replaceEnvironVariables()
 {
-    tstring val, subKey, subVal;
-    std::vector<tstring> keys;
-    bool const rec_exp
-        = !! (flags & PropertyConfigurator::fRecursiveExpansion);
-    bool changed;
-
-    do
-    {
-        changed = false;
-        keys = properties.propertyNames();
-        for (auto & key : keys)
-        {
-            val = properties.getProperty(key);
-
-            subKey.clear ();
-            if (helpers::substVars(subKey, key, properties, helpers::getLogLog(), flags))
-            {
-                properties.removeProperty(key);
-                properties.setProperty(subKey, val);
-                changed = true;
-            }
-
-            subVal.clear ();
-            if (helpers::substVars(subVal, val, properties, helpers::getLogLog(), flags))
-            {
-                properties.setProperty(subKey, subVal);
-                changed = true;
-            }
-        }
-    }
-    while (changed && rec_exp);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -288,21 +183,7 @@ PropertyConfigurator::replaceEnvironVariables()
 void
 PropertyConfigurator::configureLoggers()
 {
-    if(properties.exists( LOG4CPLUS_TEXT("rootLogger") ))
-    {
-        Logger root = h.getRoot();
-        configureLogger(root,
-                        properties.getProperty(LOG4CPLUS_TEXT("rootLogger")));
-    }
-
-    helpers::Properties loggerProperties
-        = properties.getPropertySubset(LOG4CPLUS_TEXT("logger."));
-    std::vector<tstring> loggers = loggerProperties.propertyNames();
-    for (tstring const & loggerName : loggers)
-    {
-        Logger log = getLogger(loggerName);
-        configureLogger(log, loggerProperties.getProperty(loggerName));
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -310,53 +191,7 @@ PropertyConfigurator::configureLoggers()
 void
 PropertyConfigurator::configureLogger(Logger logger, const tstring& config)
 {
-    // Remove all spaces from config
-    tstring configString;
-    std::remove_copy_if(config.begin(), config.end(),
-        std::back_inserter (configString),
-        [](tchar const ch) -> bool { return ch == LOG4CPLUS_TEXT(' '); });
-
-    // "Tokenize" configString
-    std::vector<tstring> tokens;
-    helpers::tokenize(configString, LOG4CPLUS_TEXT(','),
-        std::back_insert_iterator<std::vector<tstring> >(tokens));
-
-    if (tokens.empty ())
-    {
-        helpers::getLogLog().error(
-            LOG4CPLUS_TEXT("PropertyConfigurator::configureLogger()")
-            LOG4CPLUS_TEXT("- Invalid config string(Logger = ")
-            + logger.getName()
-            + LOG4CPLUS_TEXT("): \"")
-            + config
-            + LOG4CPLUS_TEXT("\""));
-        return;
-    }
-
-    // Set the loglevel
-    tstring const & loglevel = tokens[0];
-    if (loglevel != LOG4CPLUS_TEXT("INHERITED"))
-        logger.setLogLevel( getLogLevelManager().fromString(loglevel) );
-    else
-        logger.setLogLevel (NOT_SET_LOG_LEVEL);
-
-    // Remove all existing appenders first so that we do not duplicate output.
-    logger.removeAllAppenders ();
-
-    // Set the Appenders
-    for(std::vector<tstring>::size_type j=1; j<tokens.size(); ++j)
-    {
-        auto appenderIt = appenders.find(tokens[j]);
-        if (appenderIt == appenders.end())
-        {
-            helpers::getLogLog().error(
-                LOG4CPLUS_TEXT("PropertyConfigurator::configureLogger()")
-                LOG4CPLUS_TEXT("- Invalid appender: ")
-                + tokens[j]);
-            continue;
-        }
-        addAppender(logger, appenderIt->second);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -364,75 +199,14 @@ PropertyConfigurator::configureLogger(Logger logger, const tstring& config)
 void
 PropertyConfigurator::configureAppenders()
 {
-    helpers::Properties appenderProperties =
-        properties.getPropertySubset(LOG4CPLUS_TEXT("appender."));
-    std::vector<tstring> appendersProps = appenderProperties.propertyNames();
-    tstring factoryName;
-    for (tstring & appenderName : appendersProps)
-    {
-        if (appenderName.find (LOG4CPLUS_TEXT('.')) == tstring::npos)
-        {
-            factoryName = appenderProperties.getProperty(appenderName);
-            spi::AppenderFactory* factory
-                = spi::getAppenderFactoryRegistry().get(factoryName);
-            if (! factory)
-            {
-                helpers::getLogLog().error(
-                    LOG4CPLUS_TEXT("PropertyConfigurator::configureAppenders()")
-                    LOG4CPLUS_TEXT("- Cannot find AppenderFactory: ")
-                    + factoryName);
-                continue;
-            }
-
-            helpers::Properties props_subset
-                = appenderProperties.getPropertySubset(appenderName
-                + LOG4CPLUS_TEXT("."));
-            try
-            {
-                SharedAppenderPtr appender
-                    = factory->createObject(props_subset);
-                if (! appender)
-                {
-                    helpers::getLogLog().error(
-                        LOG4CPLUS_TEXT("PropertyConfigurator::")
-                        LOG4CPLUS_TEXT("configureAppenders()")
-                        LOG4CPLUS_TEXT("- Failed to create Appender: ")
-                        + appenderName);
-                }
-                else
-                {
-                    appender->setName(appenderName);
-                    appenders[std::move (appenderName)] = appender;
-                }
-            }
-            catch(std::exception const & e)
-            {
-                helpers::getLogLog().error(
-                    LOG4CPLUS_TEXT("PropertyConfigurator::")
-                    LOG4CPLUS_TEXT("configureAppenders()")
-                    LOG4CPLUS_TEXT("- Error while creating Appender: ")
-                    + LOG4CPLUS_C_STR_TO_TSTRING(e.what()));
-            }
-        }
-    } // end for loop
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 PropertyConfigurator::configureAdditivity()
 {
-    helpers::Properties additivityProperties =
-        properties.getPropertySubset(LOG4CPLUS_TEXT("additivity."));
-    std::vector<tstring> additivitysProps
-        = additivityProperties.propertyNames();
-
-    for (tstring const & loggerName : additivitysProps)
-    {
-        Logger logger = getLogger(loggerName);
-        bool additivity;
-        if (additivityProperties.getBool (additivity, loggerName))
-            logger.setAdditivity (additivity);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -440,14 +214,14 @@ PropertyConfigurator::configureAdditivity()
 Logger
 PropertyConfigurator::getLogger(const tstring& name)
 {
-    return h.getInstance(name);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 PropertyConfigurator::addAppender(Logger &logger, SharedAppenderPtr& appender)
 {
-    logger.addAppender(appender);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -462,13 +236,7 @@ log4cplus::tstring DISABLE_OVERRIDE_KEY (
 BasicConfigurator::BasicConfigurator(Hierarchy& hier, bool logToStdErr)
     : PropertyConfigurator( LOG4CPLUS_TEXT(""), hier )
 {
-    properties.setProperty(LOG4CPLUS_TEXT("rootLogger"),
-                           LOG4CPLUS_TEXT("DEBUG, STDOUT"));
-    properties.setProperty(LOG4CPLUS_TEXT("appender.STDOUT"),
-                           LOG4CPLUS_TEXT("log4cplus::ConsoleAppender"));
-    properties.setProperty(LOG4CPLUS_TEXT("appender.STDOUT.logToStdErr"),
-                           logToStdErr ? LOG4CPLUS_TEXT("1")
-                           : LOG4CPLUS_TEXT("0"));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -484,8 +252,7 @@ BasicConfigurator::~BasicConfigurator() = default;
 void
 BasicConfigurator::doConfigure(Hierarchy& h, bool logToStdErr)
 {
-    BasicConfigurator tmp(h, logToStdErr);
-    tmp.configure();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -506,20 +273,15 @@ public:
         , shouldTerminate(false)
         , lock(nullptr)
     {
-        lastFileInfo.mtime = helpers::now ();
-        lastFileInfo.size = 0;
-        lastFileInfo.is_link = false;
-
-        updateLastModInfo();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ~ConfigurationWatchDogThread () override = default;
 
     void terminate ()
     {
-        shouldTerminate.signal ();
-        join ();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 protected:
     void run() override;
@@ -544,33 +306,14 @@ private:
 void
 ConfigurationWatchDogThread::run()
 {
-    while (! shouldTerminate.timed_wait (waitMillis))
-    {
-        bool modified = checkForFileModification();
-        if(modified) {
-            // Lock the Hierarchy
-            HierarchyLocker theLock(h);
-            lock = &theLock;
-
-            // reconfigure the Hierarchy
-            theLock.resetConfiguration();
-            reconfigure();
-            updateLastModInfo();
-
-            // release the lock
-            lock = nullptr;
-        }
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Logger
 ConfigurationWatchDogThread::getLogger(const tstring& name)
 {
-    if(lock)
-        return lock->getInstance(name);
-    else
-        return PropertyConfigurator::getLogger(name);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -578,38 +321,14 @@ void
 ConfigurationWatchDogThread::addAppender(Logger& logger,
                                          SharedAppenderPtr& appender)
 {
-    if(lock)
-        lock->addAppender(logger, appender);
-    else
-        PropertyConfigurator::addAppender(logger, appender);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 ConfigurationWatchDogThread::checkForFileModification()
 {
-    helpers::FileInfo fi;
-
-    if (helpers::getFileInfo (&fi, propertyFilename) != 0)
-        return false;
-
-    bool modified = fi.mtime > lastFileInfo.mtime
-        || fi.size != lastFileInfo.size;
-
-#if defined(LOG4CPLUS_HAVE_LSTAT)
-    if (!modified && fi.is_link)
-    {
-        struct stat fileStatus;
-        if (lstat(LOG4CPLUS_TSTRING_TO_STRING(propertyFilename).c_str(),
-                &fileStatus) == -1)
-            return false;
-
-        helpers::Time linkModTime(helpers::from_time_t (fileStatus.st_mtime));
-        modified = (linkModTime > fi.mtime);
-    }
-#endif
-
-    return modified;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -617,10 +336,7 @@ ConfigurationWatchDogThread::checkForFileModification()
 void
 ConfigurationWatchDogThread::updateLastModInfo()
 {
-    helpers::FileInfo fi;
-
-    if (helpers::getFileInfo (&fi, propertyFilename) == 0)
-        lastFileInfo = fi;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -633,10 +349,7 @@ ConfigureAndWatchThread::ConfigureAndWatchThread(const tstring& file,
     unsigned int millis)
     : watchDogThread(nullptr)
 {
-    watchDogThread = new ConfigurationWatchDogThread(file, millis);
-    watchDogThread->addReference ();
-    watchDogThread->configure();
-    watchDogThread->start();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

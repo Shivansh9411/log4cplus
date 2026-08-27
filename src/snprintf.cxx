@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 //  Copyright (C) 2010-2017, Vaclav Haisman. All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without modifica-
@@ -127,38 +129,7 @@ int
 vsntprintf (tchar * dest, std::size_t dest_size, tchar const * fmt,
     std::va_list args)
 {
-    int ret;
-
-#if defined (UNICODE)
-#  if defined (LOG4CPLUS_HAVE__VSWPRINTF_P)
-    ret = _vswprintf_p (dest, dest_size, fmt, args);
-#  elif defined (LOG4CPLUS_HAVE__VSNWPRINTF_S) && defined (_TRUNCATE)
-    ret = _vsnwprintf_s (dest, dest_size, _TRUNCATE, fmt, args);
-#  elif defined (LOG4CPLUS_HAVE_VSNWPRINTF)
-    ret = vsnwprintf (dest, dest_size, fmt, args);
-#  elif defined (LOG4CPLUS_HAVE__VSNWPRINTF)
-    ret = _vsnwprintf (dest, dest_size, fmt, args);
-#  else
-    using namespace std;
-    ret = vswprintf (dest, dest_size, fmt, args);
-#  endif
-#else
-#  if defined (LOG4CPLUS_HAVE__VSPRINTF_P)
-    ret = _vsprintf_p (dest, dest_size, fmt, args);
-#  elif defined (LOG4CPLUS_HAVE_VSNPRINTF_S) && defined (_TRUNCATE)
-    ret = vsnprintf_s (dest, dest_size, _TRUNCATE, fmt, args);
-#  elif defined (LOG4CPLUS_HAVE__VSNPRINTF_S) && defined (_TRUNCATE)
-    ret = _vsnprintf_s (dest, dest_size, _TRUNCATE, fmt, args);
-#  elif defined (LOG4CPLUS_HAVE_VSNPRINTF)
-    ret = vsnprintf (dest, dest_size, fmt, args);
-#  elif defined (LOG4CPLUS_HAVE__VSNPRINTF)
-    ret = _vsnprintf (dest, dest_size, fmt, args);
-#  else
-#    error "None of vsnprintf_s, _vsnprintf_s, vsnprintf or _vsnprintf is available."
-#  endif
-#endif
-
-    return ret;
+    __builtin_trap() /* STUB: not implemented */;
 }
 #endif
 
@@ -168,27 +139,15 @@ vsntprintf (tchar * dest, std::size_t dest_size, tchar const * fmt,
 
 snprintf_buf::snprintf_buf ()
     : buf (START_BUF_SIZE)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 tchar const *
 snprintf_buf::print (tchar const * fmt, ...)
 {
-    assert (fmt);
-
-    tchar const * str = nullptr;
-    int ret = 0;
-    std::va_list args;
-
-    do
-    {
-        va_start (args, fmt);
-        ret = print_va_list (str, fmt, args);
-        va_end (args);
-    }
-    while (ret == -1);
-
-    return str;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -196,91 +155,14 @@ int
 snprintf_buf::print_va_list (tchar const * & str, tchar const * fmt,
     std::va_list args)
 {
-    int printed;
-    std::size_t const fmt_len = std::char_traits<tchar>::length (fmt);
-    std::size_t buf_size = buf.size ();
-    std::size_t const output_estimate = fmt_len + fmt_len / 2 + 1;
-    if (output_estimate > buf_size)
-        buf.resize (buf_size = output_estimate);
-
-#if defined (LOG4CPLUS_USE_POOR_MANS_SNPRINTF)
-    std::FILE * & fnull = internal::get_ptd ()->fnull;
-    if (! fnull)
-    {
-        fnull = std::fopen (NULL_FILE, "wb");
-        if (! fnull)
-            LogLog::getLogLog ()->error (
-                LOG4CPLUS_TEXT ("Could not open NULL_FILE."), true);
-    }
-
-    std::va_list args_copy;
-    va_copy (args_copy, args);
-    printed = vftprintf (fnull, fmt, args_copy);
-    va_end (args_copy);
-    if (printed == -1)
-        LogLog::getLogLog ()->error (
-            LOG4CPLUS_TEXT ("Error printing into NULL_FILE."), true);
-
-    buf.resize (printed + 1);
-    int sprinted = vstprintf (&buf[0], buf.size (), fmt, args);
-    if (sprinted == -1 || sprinted >= buf.size ())
-        LogLog::getLogLog ()->error (
-            LOG4CPLUS_TEXT ("Error printing into string."), true);
-
-    assert (printed == sprinted);
-
-    buf[sprinted] = 0;
-
-#else
-    printed = vsntprintf (&buf[0], buf_size - 1, fmt, args);
-    if (printed == -1)
-    {
-#if defined (EILSEQ)
-        if (errno == EILSEQ)
-        {
-            LogLog::getLogLog ()->error (
-                LOG4CPLUS_TEXT ("Character conversion error when printing"));
-            // Return zero to terminate the outer loop in
-            // snprintf_buf::print().
-            return 0;
-        }
-#endif
-
-        buf_size *= 2;
-        buf.resize (buf_size);
-    }
-    else if (printed >= static_cast<int>(buf_size - 1))
-    {
-        buf_size = printed + 2;
-        buf.resize (buf_size);
-        printed = -1;
-    }
-    else
-        buf[printed] = 0;
-
-#endif
-
-    str = &buf[0];
-    return printed;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 #if defined (LOG4CPLUS_WITH_UNIT_TESTS)
 CATCH_TEST_CASE ("snprintf_buf", "[snprintf_buf]")
 {
-    snprintf_buf buf;
-
-    CATCH_SECTION ("ints")
-    {
-        tchar const * const result
-            = buf.print (LOG4CPLUS_TEXT ("%d %d %d"), 1, 2, 3);
-        std::size_t const len = std::char_traits<tchar>::length (result);
-        CATCH_REQUIRE (result);
-        CATCH_REQUIRE (
-            std::char_traits<tchar>::compare (result, LOG4CPLUS_TEXT ("1 2 3"),
-                len)
-            == 0);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #endif

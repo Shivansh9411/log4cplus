@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    pointer.cxx
 // Created: 6/2001
@@ -46,35 +48,14 @@ SharedObject::~SharedObject()
 void
 SharedObject::addReference() const LOG4CPLUS_NOEXCEPT
 {
-#if defined (LOG4CPLUS_SINGLE_THREADED)
-    ++count__;
-
-#else
-    std::atomic_fetch_add_explicit (&count__, 1U,
-        std::memory_order_relaxed);
-
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 SharedObject::removeReference() const
 {
-    assert (count__ > 0);
-    bool destroy;
-
-#if defined (LOG4CPLUS_SINGLE_THREADED)
-    destroy = --count__ == 0;
-
-#else
-    destroy = std::atomic_fetch_sub_explicit (&count__, 1U,
-        std::memory_order_release) == 1;
-    if (destroy) [[unlikely]]
-        std::atomic_thread_fence (std::memory_order_acquire);
-
-#endif
-    if (destroy) [[unlikely]]
-        delete this;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

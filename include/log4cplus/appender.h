@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    appender.h
@@ -252,7 +254,9 @@ namespace log4cplus {
          * Returns this appenders threshold LogLevel. See the {@link
          * #setThreshold} method for the meaning of this option.
          */
-        LogLevel getThreshold() const { return threshold; }
+        LogLevel getThreshold() const {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         /**
          * Set the threshold LogLevel. All log events with lower LogLevel
@@ -262,7 +266,9 @@ namespace log4cplus {
          * value of the <b>Threshold</b> option to a LogLevel
          * string, such as "DEBUG", "INFO" and so on.
          */
-        void setThreshold(LogLevel th) { threshold = th; }
+        void setThreshold(LogLevel th) {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         /**
          * Check whether the message LogLevel is below the appender's
@@ -270,8 +276,8 @@ namespace log4cplus {
          * always <code>true</code>.
          */
         bool isAsSevereAsThreshold(LogLevel ll) const {
-            return ((ll != NOT_SET_LOG_LEVEL) && (ll >= threshold));
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         /**
          * This method waits for all events that are being asynchronously

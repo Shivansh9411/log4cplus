@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    factory.cxx
 // Created: 2/2002
@@ -81,13 +83,15 @@ public:
     explicit
     GlobalLocale (tchar const * n)
         : LocalFactoryBase<LocaleFactory> (n)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ProductPtr
     createObject (const log4cplus::helpers::Properties &) override
     {
-        return std::locale ();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -98,13 +102,15 @@ public:
     explicit
     UserLocale (tchar const * n)
         : LocalFactoryBase<LocaleFactory> (n)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ProductPtr
     createObject (const log4cplus::helpers::Properties &) override
     {
-        return std::locale ("");
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -115,13 +121,15 @@ public:
     explicit
     ClassicLocale (tchar const * n)
         : LocalFactoryBase<LocaleFactory> (n)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ProductPtr
     createObject (const log4cplus::helpers::Properties &) override
     {
-        return std::locale::classic ();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 };
 
 
@@ -145,8 +153,8 @@ struct DisableFactoryLocking
     DisableFactoryLocking (factory_type & f)
         : factory (f)
     {
-        factory._enableLocking (false);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ~DisableFactoryLocking ()
     {
@@ -161,57 +169,7 @@ struct DisableFactoryLocking
 
 void initializeFactoryRegistry()
 {
-    spi::AppenderFactoryRegistry& reg = spi::getAppenderFactoryRegistry();
-    DisableFactoryLocking<spi::AppenderFactoryRegistry> dfl_reg (reg);
-    LOG4CPLUS_REG_APPENDER (reg, ConsoleAppender);
-#if defined (__ANDROID__)
-    LOG4CPLUS_REG_APPENDER (reg, AndroidAppender);
-#endif
-    LOG4CPLUS_REG_APPENDER (reg, NullAppender);
-    LOG4CPLUS_REG_APPENDER (reg, FileAppender);
-    LOG4CPLUS_REG_APPENDER (reg, RollingFileAppender);
-    LOG4CPLUS_REG_APPENDER (reg, DailyRollingFileAppender);
-    LOG4CPLUS_REG_APPENDER (reg, TimeBasedRollingFileAppender);
-    LOG4CPLUS_REG_APPENDER (reg, SocketAppender);
-#if defined(_WIN32)
-#  if defined(LOG4CPLUS_HAVE_NT_EVENT_LOG)
-    LOG4CPLUS_REG_APPENDER (reg, NTEventLogAppender);
-#  endif
-#  if defined(LOG4CPLUS_HAVE_WIN32_CONSOLE)
-    LOG4CPLUS_REG_APPENDER (reg, Win32ConsoleAppender);
-#  endif
-#  if defined(LOG4CPLUS_HAVE_WIN32_TRACELOGGING)
-    LOG4CPLUS_REG_APPENDER (reg, Win32TraceLoggingAppender);
-#  endif
-    LOG4CPLUS_REG_APPENDER (reg, Win32DebugAppender);
-#endif
-    LOG4CPLUS_REG_APPENDER (reg, SysLogAppender);
-#ifndef LOG4CPLUS_SINGLE_THREADED
-    LOG4CPLUS_REG_APPENDER (reg, AsyncAppender);
-#endif
-    LOG4CPLUS_REG_APPENDER (reg, Log4jUdpAppender);
-
-    spi::LayoutFactoryRegistry& reg2 = spi::getLayoutFactoryRegistry();
-    DisableFactoryLocking<spi::LayoutFactoryRegistry> dfl_reg2 (reg2);
-    LOG4CPLUS_REG_LAYOUT (reg2, SimpleLayout);
-    LOG4CPLUS_REG_LAYOUT (reg2, TTCCLayout);
-    LOG4CPLUS_REG_LAYOUT (reg2, PatternLayout);
-
-    spi::FilterFactoryRegistry& reg3 = spi::getFilterFactoryRegistry();
-    DisableFactoryLocking<spi::FilterFactoryRegistry> dfl_reg3 (reg3);
-    LOG4CPLUS_REG_FILTER (reg3, DenyAllFilter);
-    LOG4CPLUS_REG_FILTER (reg3, LogLevelMatchFilter);
-    LOG4CPLUS_REG_FILTER (reg3, LogLevelRangeFilter);
-    LOG4CPLUS_REG_FILTER (reg3, StringMatchFilter);
-    LOG4CPLUS_REG_FILTER (reg3, NDCMatchFilter);
-    LOG4CPLUS_REG_FILTER (reg3, MDCMatchFilter);
-
-    spi::LocaleFactoryRegistry& reg4 = spi::getLocaleFactoryRegistry();
-    DisableFactoryLocking<spi::LocaleFactoryRegistry> dfl_reg4 (reg4);
-    LOG4CPLUS_REG_LOCALE (reg4, LOG4CPLUS_TEXT("GLOBAL"), spi::GlobalLocale);
-    LOG4CPLUS_REG_LOCALE (reg4, LOG4CPLUS_TEXT("DEFAULT"), spi::GlobalLocale);
-    LOG4CPLUS_REG_LOCALE (reg4, LOG4CPLUS_TEXT("USER"), spi::UserLocale);
-    LOG4CPLUS_REG_LOCALE (reg4, LOG4CPLUS_TEXT("CLASSIC"), spi::ClassicLocale);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

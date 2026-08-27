@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    appenderattachableimpl.cxx
 // Created: 6/2001
@@ -64,19 +66,7 @@ AppenderAttachableImpl::~AppenderAttachableImpl() = default;
 void
 AppenderAttachableImpl::addAppender(SharedAppenderPtr newAppender)
 {
-    if (! newAppender)
-    {
-        getLogLog().warn( LOG4CPLUS_TEXT("Tried to add NULL appender") );
-        return;
-    }
-
-    thread::MutexGuard guard (appender_list_mutex);
-
-    auto it = std::find(appenderList.begin(), appenderList.end(), newAppender);
-    if (it == appenderList.end())
-    {
-        appenderList.push_back(newAppender);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -84,9 +74,7 @@ AppenderAttachableImpl::addAppender(SharedAppenderPtr newAppender)
 AppenderAttachableImpl::ListType
 AppenderAttachableImpl::getAllAppenders()
 {
-    thread::MutexGuard guard (appender_list_mutex);
-
-    return appenderList;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -94,15 +82,7 @@ AppenderAttachableImpl::getAllAppenders()
 SharedAppenderPtr
 AppenderAttachableImpl::getAppender(const log4cplus::tstring& name)
 {
-    thread::MutexGuard guard (appender_list_mutex);
-
-    for (SharedAppenderPtr & ptr : appenderList)
-    {
-        if (ptr->getName() == name)
-            return ptr;
-    }
-
-    return SharedAppenderPtr ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -110,16 +90,7 @@ AppenderAttachableImpl::getAppender(const log4cplus::tstring& name)
 void
 AppenderAttachableImpl::removeAllAppenders()
 {
-    thread::MutexGuard guard (appender_list_mutex);
-
-    // Clear appenders in specific order because the order of destruction of
-    // std::vector elements is surprisingly unspecified and it breaks our
-    // tests' expectations.
-
-    for (auto & app : appenderList)
-        app = SharedAppenderPtr ();
-
-    appenderList.clear ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -127,19 +98,7 @@ AppenderAttachableImpl::removeAllAppenders()
 void
 AppenderAttachableImpl::removeAppender(SharedAppenderPtr appender)
 {
-    if (! appender)
-    {
-        getLogLog().warn( LOG4CPLUS_TEXT("Tried to remove NULL appender") );
-        return;
-    }
-
-    thread::MutexGuard guard (appender_list_mutex);
-
-    auto it = std::find(appenderList.begin(), appenderList.end(), appender);
-    if (it != appenderList.end())
-    {
-        appenderList.erase(it);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -147,7 +106,7 @@ AppenderAttachableImpl::removeAppender(SharedAppenderPtr appender)
 void
 AppenderAttachableImpl::removeAppender(const log4cplus::tstring& name)
 {
-    removeAppender(getAppender(name));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -155,17 +114,7 @@ AppenderAttachableImpl::removeAppender(const log4cplus::tstring& name)
 int
 AppenderAttachableImpl::appendLoopOnAppenders(const spi::InternalLoggingEvent& event) const
 {
-    int count = 0;
-
-    thread::MutexGuard guard (appender_list_mutex);
-
-    for (auto & appender : appenderList)
-    {
-        ++count;
-        appender->doAppend(event);
-    }
-
-    return count;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

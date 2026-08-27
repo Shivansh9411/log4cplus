@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 //  Copyright (C) 2009-2017, Vaclav Haisman. All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without modifica-
@@ -37,10 +39,7 @@ void
 syncprims_throw_exception (char const * const msg, char const * const file,
     int line)
 {
-    log4cplus::tostringstream oss;
-    oss << LOG4CPLUS_C_STR_TO_TSTRING (file) << LOG4CPLUS_TEXT (":") << line
-        << LOG4CPLUS_TEXT (": ") << LOG4CPLUS_C_STR_TO_TSTRING (msg);
-    throw log4cplus::exception (oss.str ());
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

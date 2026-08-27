@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 //  Copyright (C) 2010-2017, Vaclav Haisman. All rights reserved.
 //
@@ -81,34 +83,28 @@ inline void tls_cleanup (tls_key_type);
 tls_key_type
 tls_init (tls_init_cleanup_func_type cleanupfunc)
 {
-    pthread_key_t * key = new pthread_key_t;
-    int ret = pthread_key_create (key, cleanupfunc);
-    if (ret != 0) [[unlikely]]
-        throw std::system_error(ret, std::system_category (),
-            "pthread_key_create() failed");
-    return key;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 tls_value_type
 tls_get_value (tls_key_type key)
 {
-    return pthread_getspecific (*key);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 tls_set_value (tls_key_type key, tls_value_type value)
 {
-    pthread_setspecific(*key, value);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 tls_cleanup (tls_key_type key)
 {
-    pthread_key_delete (*key);
-    delete key;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

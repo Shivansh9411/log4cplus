@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    objectregistry.cxx
 // Created: 3/2003
@@ -35,7 +37,9 @@ namespace log4cplus::spi {
 
 ObjectRegistryBase::ObjectRegistryBase()
     : locking (true)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 ObjectRegistryBase::~ObjectRegistryBase() = default;
@@ -49,25 +53,14 @@ ObjectRegistryBase::~ObjectRegistryBase() = default;
 bool
 ObjectRegistryBase::exists(const tstring& name) const
 {
-    thread::MutexGuard guard (mutex);
-
-    return data.find(name) != data.end();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 std::vector<tstring>
 ObjectRegistryBase::getAllNames() const
 {
-    std::vector<tstring> tmp;
-
-    {
-        thread::MutexGuard guard (mutex);
-        tmp.reserve (data.size ());
-        for (auto const & kv : data)
-            tmp.emplace_back(kv.first);
-    }
-
-    return tmp;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -79,33 +72,14 @@ ObjectRegistryBase::getAllNames() const
 bool
 ObjectRegistryBase::putVal(const tstring& name, void* object)
 {
-    ObjectMap::value_type value(name, object);
-    std::pair<ObjectMap::iterator, bool> ret;
-
-    {
-        thread::MutexGuard guard;
-        if (locking)
-            guard.attach_and_lock (mutex);
-
-        ret = data.insert(std::move (value));
-    }
-
-    if (! ret.second)
-        deleteObject( value.second );
-
-    return ret.second;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void*
 ObjectRegistryBase::getVal(const tstring& name) const
 {
-    thread::MutexGuard guard (mutex);
-
-    if (auto it {data.find (name)}; it != data.end ())
-        return it->second;
-    else
-        return nullptr;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -114,57 +88,20 @@ ObjectRegistryBase::getVal(const tstring& name) const
 void
 ObjectRegistryBase::clear()
 {
-    thread::MutexGuard guard (mutex);
-
-    for (auto const & kv : data)
-        deleteObject (kv.second);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 ObjectRegistryBase::_enableLocking (bool enable)
 {
-    locking = enable;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #if defined (LOG4CPLUS_WITH_UNIT_TESTS)
 CATCH_TEST_CASE ("ObjectRegistryBase")
 {
-
-    class TestObjectRegistry : public ObjectRegistryBase
-    {
-    public:
-        virtual ~TestObjectRegistry ()
-        {
-            clear ();
-        }
-
-        using ObjectRegistryBase::putVal;
-        using ObjectRegistryBase::getVal;
-        using ObjectRegistryBase::clear;
-
-        virtual void deleteObject(void *object) const
-        {
-            delete static_cast<std::string *>(object);
-        }
-    };
-
-    CATCH_SECTION ("put-get")
-    {
-        TestObjectRegistry reg;
-        CATCH_REQUIRE (reg.getVal (LOG4CPLUS_TEXT ("doesnotexist")) == nullptr);
-        std::string * const str = new std::string ("test");
-        CATCH_REQUIRE (reg.putVal (LOG4CPLUS_TEXT ("a"), str));
-        // Remember, the pointer is owned by the registry, thus we can't
-        // use the `str` pointer in this statement.
-        CATCH_REQUIRE (!reg.putVal (LOG4CPLUS_TEXT ("a"),
-            new std::string ("test")));
-        std::string * const str2 = new std::string ("test2");
-        CATCH_REQUIRE (reg.putVal (LOG4CPLUS_TEXT ("b"), str2));
-        CATCH_REQUIRE (reg.getVal (LOG4CPLUS_TEXT ("a")) == str);
-        CATCH_REQUIRE (reg.getVal (LOG4CPLUS_TEXT ("b")) == str2);
-    }
-
+    __builtin_trap() /* STUB: not implemented */;
 }
 #endif // defined (LOG4CPLUS_WITH_UNIT_TESTS)
 

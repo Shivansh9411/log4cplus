@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    loggingmacros.h
@@ -87,7 +89,7 @@ inline
 Logger
 macros_get_logger (Logger const & logger)
 {
-    return logger;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -95,7 +97,7 @@ inline
 Logger const &
 macros_get_logger (Logger & logger)
 {
-    return logger;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -103,14 +105,14 @@ inline
 Logger
 macros_get_logger (Logger && logger)
 {
-    return std::move (logger);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 inline
 Logger
 macros_get_logger (tstring_view const & logger)
 {
-    return Logger::getInstance (logger);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -118,7 +120,7 @@ inline
 Logger
 macros_get_logger (tchar const * logger)
 {
-    return Logger::getInstance (logger);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

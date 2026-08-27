@@ -1,3 +1,4 @@
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    loglog.cxx
 // Created: 6/2001
@@ -44,14 +45,16 @@ static tchar const ERR_PREFIX[] = LOG4CPLUS_TEXT("log4cplus:ERROR ");
 LogLog *
 LogLog::getLogLog()
 {
-    return &helpers::getLogLog ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LogLog::LogLog()
     : debugEnabled(TriUndef)
     , quietMode(TriUndef)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 LogLog::~LogLog() = default;
@@ -60,104 +63,84 @@ LogLog::~LogLog() = default;
 void
 LogLog::setInternalDebugging(bool enabled)
 {
-    thread::MutexGuard guard (mutex);
-
-    debugEnabled = enabled ? TriTrue : TriFalse;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LogLog::setQuietMode(bool quietModeVal)
 {
-    thread::MutexGuard guard (mutex);
-
-    quietMode = quietModeVal ? TriTrue : TriFalse;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LogLog::debug(const log4cplus::tstring& msg) const
 {
-    logging_worker (tcout, &LogLog::get_debug_mode, PREFIX, msg);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LogLog::debug(tchar const * msg) const
 {
-    logging_worker (tcout, &LogLog::get_debug_mode, PREFIX, msg);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LogLog::warn(const log4cplus::tstring& msg) const
 {
-    logging_worker (tcerr, &LogLog::get_not_quiet_mode, WARN_PREFIX, msg);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LogLog::warn(tchar const * msg) const
 {
-    logging_worker (tcerr, &LogLog::get_not_quiet_mode, WARN_PREFIX, msg);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LogLog::error(const log4cplus::tstring& msg, bool throw_flag) const
 {
-    logging_worker (tcerr, &LogLog::get_not_quiet_mode, ERR_PREFIX, msg,
-        throw_flag);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LogLog::error(tchar const * msg, bool throw_flag) const
 {
-    logging_worker (tcerr, &LogLog::get_not_quiet_mode, ERR_PREFIX, msg,
-        throw_flag);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 LogLog::get_quiet_mode () const
 {
-    if (quietMode == TriUndef) [[unlikely]]
-        set_tristate_from_env (&quietMode,
-            LOG4CPLUS_TEXT ("LOG4CPLUS_LOGLOG_QUIETMODE"));
-
-    return quietMode == TriTrue;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 LogLog::get_not_quiet_mode () const
 {
-    return ! get_quiet_mode ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool
 LogLog::get_debug_mode () const
 {
-    if (debugEnabled == TriUndef) [[unlikely]]
-        set_tristate_from_env (&debugEnabled,
-            LOG4CPLUS_TEXT ("LOG4CPLUS_LOGLOG_DEBUGENABLED"));
-
-    return debugEnabled && ! get_quiet_mode ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 LogLog::set_tristate_from_env (TriState * result, tchar const * envvar_name)
 {
-    tstring envvar_value;
-    bool exists = internal::get_env_var (envvar_value, envvar_name);
-    bool value = false;
-    if (exists && internal::parse_bool (value, envvar_value) && value)
-        *result = TriTrue;
-    else
-        *result = TriFalse;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -166,22 +149,7 @@ void
 LogLog::logging_worker (tostream & os, bool (LogLog:: * cond) () const,
     tchar const * prefix, StringType const & msg, bool throw_flag) const
 {
-    bool output;
-    {
-        thread::MutexGuard guard (mutex);
-        output = (this->*cond) ();
-    }
-
-    if (output) [[unlikely]]
-    {
-        // XXX This is potential recursive lock of
-        // ConsoleAppender::outputMutex.
-        thread::MutexGuard outputGuard (ConsoleAppender::getOutputMutex ());
-        os << prefix << msg << std::endl;
-    }
-
-    if (throw_flag) [[unlikely]]
-        throw log4cplus::exception (msg);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

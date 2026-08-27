@@ -1,3 +1,4 @@
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    global-init.cxx
 // Created: 5/2003
@@ -86,22 +87,7 @@ InitializerImpl * InitializerImpl::instance;
 
 Initializer::Initializer ()
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-        std::call_once (InitializerImpl::flag,
-            [&] {
-                InitializerImpl::instance = new InitializerImpl;
-            });
-#else
-        InitializerImpl::instance = new InitializerImpl;
-#endif
-
-    LOG4CPLUS_THREADED (
-        std::unique_lock<std::mutex> guard (
-            InitializerImpl::instance->mtx));
-    if (InitializerImpl::instance->count == 0)
-        initialize ();
-
-    ++InitializerImpl::instance->count;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -138,12 +124,7 @@ static
 std::unique_ptr<progschj::ThreadPool>
 instantiate_thread_pool ()
 {
-    log4cplus::thread::SignalsBlocker sb;
-#if defined (LOG4CPLUS_ENABLE_THREAD_POOL)
-    return std::unique_ptr<progschj::ThreadPool>(new progschj::ThreadPool (4));
-#else
-    return std::unique_ptr<progschj::ThreadPool>();
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 #endif
 
@@ -193,23 +174,14 @@ struct DefaultContext
     progschj::ThreadPool *
     get_thread_pool (bool init)
     {
-        if (init) {
-            std::call_once (thread_pool_once, [&] {
-                thread_pool.thread_pool.store (instantiate_thread_pool ().release (), std::memory_order_release);
-            });
-        }
-        // cppreference.com says: The specification of release-consume ordering
-        // is being revised, and the use of memory_order_consume is temporarily
-        // discouraged. Thus, let's use memory_order_acquire.
-        return thread_pool.thread_pool.load (std::memory_order_acquire);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     void
     shutdown_thread_pool ()
     {
-        auto const tp = thread_pool.thread_pool.exchange(nullptr, std::memory_order_release);
-        delete tp;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 private:
     std::once_flag thread_pool_once;
@@ -245,25 +217,7 @@ static
 void
 alloc_dc ()
 {
-    assert (! default_context);
-    assert (default_context_state == DC_UNINITIALIZED);
-
-    if (default_context)
-        throw std::logic_error (
-            "alloc_dc() called with non-NULL default_context.");
-
-    if (default_context_state == DC_INITIALIZED)
-        throw std::logic_error ("alloc_dc() called in DC_INITIALIZED state.");
-
-    default_context = new DefaultContext;
-
-    if (default_context_state == DC_DESTROYED)
-        default_context->loglog.error (
-            LOG4CPLUS_TEXT ("Re-initializing default context after it has")
-            LOG4CPLUS_TEXT (" already been destroyed.\n")
-            LOG4CPLUS_TEXT ("The memory will be leaked."));
-
-    default_context_state = DC_INITIALIZED;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -277,22 +231,7 @@ get_dc (
 #endif
 )
 {
-    if (!default_context) [[unlikely]]
-    {
-        if (alloc)
-        {
-            alloc_dc();
-        }
-        else
-        {
-#ifdef LOG4CPLUS_REQUIRE_EXPLICIT_INITIALIZATION
-            throw std::logic_error("log4cplus is not initialized"
-                " and implicit initialization is turned off");
-#endif
-        }
-    }
-
-    return default_context;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -303,7 +242,7 @@ namespace internal {
 
 CustomLogLevelManager & getCustomLogLevelManager ()
 {
-    return get_dc ()->custom_log_level_manager;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 } // namespace internal
@@ -316,14 +255,14 @@ namespace helpers
 log4cplus::thread::Mutex const &
 getConsoleOutputMutex ()
 {
-    return get_dc ()->console_mutex;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LogLog &
 getLogLog ()
 {
-    return get_dc ()->loglog;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -333,35 +272,35 @@ getLogLog ()
 helpers::Time const &
 getTTCCLayoutTimeBase ()
 {
-    return get_dc ()->TTCCLayout_time_base;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LogLevelManager &
 getLogLevelManager ()
 {
-    return get_dc ()->log_level_manager;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 Hierarchy &
 getDefaultHierarchy ()
 {
-    return get_dc ()->hierarchy;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 NDC &
 getNDC ()
 {
-    return get_dc ()->ndc;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 MDC &
 getMDC ()
 {
-    return get_dc ()->mdc;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -371,41 +310,7 @@ void
 enqueueAsyncDoAppend (SharedAppenderPtr const & appender,
     spi::InternalLoggingEvent const & event)
 {
-    static helpers::SteadyClockGate gate (helpers::SteadyClockGate::Duration {std::chrono::minutes (5)});
-
-    DefaultContext * dc = get_dc ();
-    progschj::ThreadPool * tp = dc->get_thread_pool (true);
-    auto func = [=] () {
-        appender->asyncDoAppend (event);
-    };
-    if (dc->block_on_full)
-        tp->enqueue_block (std::move (func));
-    else
-    {
-        std::future<void> future = tp->enqueue (std::move (func));
-        if (future.wait_for (std::chrono::seconds (0)) == std::future_status::ready)
-        {
-            try
-            {
-                future.get ();
-            }
-            catch (const progschj::would_block &)
-            {
-                gate.record_event ();
-                helpers::SteadyClockGate::Info info;
-                if (gate.latch_open (info))
-                {
-                    helpers::LogLog & loglog = helpers::getLogLog ();
-                    log4cplus::tostringstream oss;
-                    oss << LOG4CPLUS_TEXT ("Asynchronous logging queue is full. Dropped ")
-                        << info.count << LOG4CPLUS_TEXT (" events in last ")
-                        << std::chrono::duration_cast<std::chrono::seconds> (info.time_span).count ()
-                        << LOG4CPLUS_TEXT (" seconds");
-                    loglog.warn (oss.str ());
-                }
-            }
-        }
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #endif
@@ -413,28 +318,14 @@ enqueueAsyncDoAppend (SharedAppenderPtr const & appender,
 void
 shutdownThreadPool ()
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    DefaultContext * const dc = get_dc (false);
-    if (dc)
-    {
-        dc->shutdown_thread_pool ();
-    }
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 waitUntilEmptyThreadPoolQueue ()
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    DefaultContext * const dc = get_dc (false);
-    progschj::ThreadPool * tp;
-    if (dc && (tp = dc->get_thread_pool (false)))
-    {
-        tp->wait_until_empty ();
-        tp->wait_until_nothing_in_flight ();
-    }
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -445,28 +336,28 @@ namespace spi
 AppenderFactoryRegistry &
 getAppenderFactoryRegistry ()
 {
-    return get_dc ()->appender_factory_registry;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LayoutFactoryRegistry &
 getLayoutFactoryRegistry ()
 {
-    return get_dc ()->layout_factory_registry;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 FilterFactoryRegistry &
 getFilterFactoryRegistry ()
 {
-    return get_dc ()->filter_factory_registry;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 LocaleFactoryRegistry &
 getLocaleFactoryRegistry()
 {
-    return get_dc ()->locale_factory_registry;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -481,7 +372,9 @@ gft_scratch_pad::gft_scratch_pad ()
     : uc_q_str_valid (false)
     , q_str_valid (false)
     , s_str_valid (false)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 gft_scratch_pad::~gft_scratch_pad () = default;
@@ -495,7 +388,9 @@ appender_sratch_pad::~appender_sratch_pad () = default;
 
 per_thread_data::per_thread_data ()
     : fnull (nullptr)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 per_thread_data::~per_thread_data ()
@@ -517,16 +412,7 @@ LOG4CPLUS_THREAD_LOCAL_VAR per_thread_data * ptd = nullptr;
 per_thread_data *
 alloc_ptd ()
 {
-    auto * tmp = new per_thread_data;
-    set_ptd (tmp);
-    // This is a special hack. We set the keys' value to non-NULL to
-    // get the ptd_cleanup_func to execute when this thread ends. The
-    // cast is safe; the associated value will never be used if read
-    // again using the key.
-    thread::impl::tls_set_value (tls_storage_key,
-        reinterpret_cast<void *>(1));
-
-    return tmp;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #  else
@@ -557,45 +443,7 @@ void
 #endif
 ptd_cleanup_func (void * arg)
 {
-    auto * const arg_ptd
-        = static_cast<internal::per_thread_data *>(arg);
-    internal::per_thread_data * const ptd = internal::get_ptd (false);
-    (void) ptd;
-
-    // Either it is a dummy value or it should be the per thread data
-    // pointer we get from internal::get_ptd().
-    assert (arg == reinterpret_cast<void *>(1)
-        || arg_ptd == ptd
-        || (! ptd && arg_ptd));
-
-    if (arg == reinterpret_cast<void *>(1))
-        // Setting the value through the key here is necessary in case
-        // we are using TLS using __thread or __declspec(thread) or
-        // similar constructs with POSIX threads.  Otherwise POSIX
-        // calls this cleanup routine more than once if the value
-        // stays non-NULL after it returns.
-        thread::impl::tls_set_value (internal::tls_storage_key, nullptr);
-    else if (arg)
-    {
-        // Instead of using internal::get_ptd(false) here we are using
-        // the value passed to this function directly.  This is
-        // necessary because of the following (from SUSv4):
-        //
-        // A call to pthread_getspecific() for the thread-specific
-        // data key being destroyed shall return the value NULL,
-        // unless the value is changed (after the destructor starts)
-        // by a call to pthread_setspecific().
-        delete arg_ptd;
-        thread::impl::tls_set_value (internal::tls_storage_key, nullptr);
-    }
-    else
-    {
-        // In this case we fall through to threadCleanup() and it does
-        // all the necessary work itself.
-        ;
-    }
-
-    threadCleanup ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -603,125 +451,63 @@ static
 void
 threadSetup ()
 {
-    internal::get_ptd (true);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 initializeLog4cplus()
 {
-    static bool initialized = false;
-    if (initialized)
-        return;
-
-    internal::tls_storage_key = thread::impl::tls_init (ptd_cleanup_func);
-    threadSetup ();
-
-    DefaultContext * dc = get_dc (true);
-    dc->TTCCLayout_time_base = helpers::now ();
-    Logger::getRoot();
-    initializeFactoryRegistry();
-
-    initialized = true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 initialize ()
 {
-    initializeLog4cplus ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 deinitialize ()
 {
-    Logger::shutdown ();
-    shutdownThreadPool();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 threadCleanup ()
 {
-    // Here we check that we can get CRT's heap handle because if we do not
-    // then the following `delete` will fail with access violation in
-    // `RtlFreeHeap()`.
-    //
-    // How is it possible that the CRT heap handle is NULL?
-    //
-    // This function can be called from TLS initializer/terminator by loader
-    // when log4cplus is compiled and linked to as a static library. In case of
-    // other threads termination, it should do its job and free per-thread
-    // data. However, when the whole process is being terminated, it is called
-    // after the CRT has been uninitialized and the CRT heap is not available
-    // any more. In such case, instead of crashing, we just give up and leak
-    // the memory for the short while before the process terminates anyway.
-    //
-    // It is possible to work around this situation in user application by
-    // calling `threadCleanup()` manually before `main()` exits.
-    internal::per_thread_data* ptd = internal::get_ptd(false);
-    if (ptd)
-    {
-#if defined (_WIN32)
-        if (_get_heap_handle() != 0)
-        {
-#endif
-            // Do thread-specific cleanup.
-            delete ptd;
-#if defined (_WIN32)
-        }
-        else
-        {
-            OutputDebugString(
-                LOG4CPLUS_TEXT("log4cplus: ")
-                LOG4CPLUS_TEXT("CRT heap is already gone in threadCleanup()\n"));
-        }
-#endif
-        internal::set_ptd(nullptr);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 setThreadPoolSize (std::size_t LOG4CPLUS_THREADED (pool_size))
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    auto const thread_pool = get_dc ()->get_thread_pool (true);
-    if (thread_pool)
-        thread_pool->set_pool_size (pool_size);
-
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 setThreadPoolQueueSizeLimit (std::size_t LOG4CPLUS_THREADED (queue_size_limit))
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    auto const thread_pool = get_dc ()->get_thread_pool (true);
-    if (thread_pool)
-        thread_pool->set_queue_size_limit (queue_size_limit);
-
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 setThreadPoolBlockOnFull (bool block)
 {
-    get_dc ()->block_on_full.store (block);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 static
 void
 freeTLSSlot ()
 {
-    if (internal::tls_storage_key != thread::impl::tls_key_type ())
-    {
-        thread::impl::tls_cleanup(internal::tls_storage_key);
-        internal::tls_storage_key = thread::impl::tls_key_type();
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -823,7 +609,7 @@ LOG4CPLUS_EXPORT int unit_tests_main (int argc, char* argv[]);
 int
 unit_tests_main (int argc, char * argv[])
 {
-    return Catch::Session ().run (argc, argv);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #endif // defined (LOG4CPLUS_WITH_UNIT_TESTS)
@@ -929,7 +715,7 @@ _log4cplus_initializer_func ()
 static void
 _log4cplus_initializer_func ()
 {
-    log4cplus::initializeLog4cplus();
+    __builtin_trap() /* STUB: not implemented */;
 }
 #endif
 
@@ -938,8 +724,8 @@ struct _static_log4cplus_initializer
 #if ! defined (LOG4CPLUS_REQUIRE_EXPLICIT_INITIALIZATION)
     _static_log4cplus_initializer ()
     {
-        log4cplus::initializeLog4cplus();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 #endif
 
     ~_static_log4cplus_initializer ()

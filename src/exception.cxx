@@ -1,10 +1,14 @@
+#include <stdexcept>
+#include <cstdlib>
 #include <log4cplus/exception.h>
 
 namespace log4cplus {
 
 exception::exception (tstring const & message)
     : std::runtime_error (LOG4CPLUS_TSTRING_TO_STRING (message))
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 exception::exception (exception const &) = default;
 

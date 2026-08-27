@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // -*- C++ -*-
 // Module:  Log4CPLUS
 // File:    timehelper.h
@@ -59,7 +61,7 @@ inline
 Time
 time_cast (chrono::time_point<Clock, FromDuration> const & tp)
 {
-    return chrono::time_point_cast<Duration, Clock> (tp);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -67,7 +69,7 @@ inline
 Time
 now ()
 {
-    return time_cast (Clock::now ());
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -75,7 +77,7 @@ inline
 Time
 from_time_t (time_t t_time)
 {
-    return time_cast (Clock::from_time_t (t_time));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -83,15 +85,7 @@ inline
 time_t
 to_time_t (Time const & the_time)
 {
-    // This is based on <http://stackoverflow.com/a/17395137/341065>. It is
-    // possible that to_time_t() returns rounded time and we want truncation.
-
-    time_t time = Clock::to_time_t (the_time);
-    auto const rounded_time = from_time_t (time);
-    if (rounded_time > the_time)
-        --time;
-
-    return time;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -102,7 +96,7 @@ inline
 Time
 truncate_fractions (Time const & the_time)
 {
-    return from_time_t (to_time_t (the_time));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -110,12 +104,7 @@ inline
 long
 microseconds_part (Time const & the_time)
 {
-    static_assert ((std::ratio_equal<Duration::period, std::micro>::value),
-        "microseconds");
-
-    // This is based on <http://stackoverflow.com/a/17395137/341065>
-    return static_cast<long>(
-        (the_time - from_time_t (to_time_t (the_time))).count ());
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -123,7 +112,7 @@ inline
 Time
 time_from_parts (time_t tv_sec, long tv_usec)
 {
-    return from_time_t (tv_sec) + chrono::microseconds (tv_usec);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

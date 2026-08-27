@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 //  Copyright (C) 2023, Vaclav Haisman. All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without modifica-
@@ -40,42 +42,7 @@ namespace io = boost::iostreams;
 
 CATCH_TEST_CASE ("DeviceAppender")
 {
-    std::unique_ptr<Layout> layout {new SimpleLayout};
-
-    CATCH_SECTION ("direct")
-    {
-        tstring result;
-        auto device (io::back_inserter (result));
-        auto appender = make_device_appender (device);
-        appender->setLayout (std::move (layout));
-        appender->doAppend (spi::InternalLoggingEvent (LOG4CPLUS_TEXT ("logger"),
-            INFO_LOG_LEVEL, LOG4CPLUS_TEXT ("message"), __FILE__, __LINE__));
-        CATCH_REQUIRE (result.starts_with (LOG4CPLUS_TEXT ("INFO - message")));
-    }
-
-    CATCH_SECTION ("boost::shared_ptr")
-    {
-        tstring result;
-        boost::shared_ptr<io::back_insert_device<tstring>> device {
-            new io::back_insert_device<tstring> (result)};
-        auto appender = make_device_appender (device);
-        appender->setLayout (std::move (layout));
-        appender->doAppend (spi::InternalLoggingEvent (LOG4CPLUS_TEXT ("logger"),
-            INFO_LOG_LEVEL, LOG4CPLUS_TEXT ("message"), __FILE__, __LINE__));
-        CATCH_REQUIRE (result.starts_with (LOG4CPLUS_TEXT ("INFO - message")));
-    }
-
-    CATCH_SECTION ("std::shared_ptr")
-    {
-        tstring result;
-        std::shared_ptr<io::back_insert_device<tstring>> device {
-            new io::back_insert_device<tstring> (result)};
-        auto appender = make_device_appender (device);
-        appender->setLayout (std::move (layout));
-        appender->doAppend (spi::InternalLoggingEvent (LOG4CPLUS_TEXT ("logger"),
-            INFO_LOG_LEVEL, LOG4CPLUS_TEXT ("message"), __FILE__, __LINE__));
-        CATCH_REQUIRE (result.starts_with (LOG4CPLUS_TEXT ("INFO - message")));
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 } // namespace log4cplus

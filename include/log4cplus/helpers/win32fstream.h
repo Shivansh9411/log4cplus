@@ -112,14 +112,10 @@ constexpr std::uint32_t low_surrogate_first = 0xdc00;
 constexpr std::uint32_t low_surrogate_last = 0xdfff;
 
 /** @brief Creates a system-category error from a Win32 error value. */
-inline std::error_code windows_error (DWORD value = GetLastError ()) {
-    return std::error_code (static_cast<int> (value), std::system_category ());
-}
+inline std::error_code windows_error (DWORD value = GetLastError ()) { __builtin_trap() /* STUB: not implemented */; }
 
 /** @brief Creates the standard error used for invalid text conversion. */
-inline std::error_code text_error () {
-    return std::make_error_code (std::errc::illegal_byte_sequence);
-}
+inline std::error_code text_error () { __builtin_trap() /* STUB: not implemented */; }
 
 LOG4CPLUS_EXPORT unsigned int win32_acp_code_page ();
 LOG4CPLUS_EXPORT unsigned int win32_utf8_code_page ();
@@ -138,152 +134,40 @@ LOG4CPLUS_EXPORT unsigned char
 win32_code_page_default_char (unsigned int, std::error_code &);
 
 /** @brief Tests whether a code unit is a UTF-16 high surrogate. */
-constexpr bool is_high_surrogate (std::uint32_t c) noexcept {
-    return high_surrogate_first <= c && c <= high_surrogate_last;
-}
+constexpr bool is_high_surrogate (std::uint32_t c) noexcept { return {}; }
 
 /** @brief Tests whether a code unit is a UTF-16 low surrogate. */
-constexpr bool is_low_surrogate (std::uint32_t c) noexcept {
-    return low_surrogate_first <= c && c <= low_surrogate_last;
-}
+constexpr bool is_low_surrogate (std::uint32_t c) noexcept { return {}; }
 
 /** @brief Tests whether a value is a Unicode scalar value. */
-constexpr bool is_scalar (std::uint32_t c) noexcept {
-    return c <= 0x10ffff && !is_high_surrogate (c) && !is_low_surrogate (c);
-}
+constexpr bool is_scalar (std::uint32_t c) noexcept { return {}; }
 
 /** @brief Tests whether a byte is a UTF-8 continuation code unit. */
-constexpr bool is_utf8_continuation (unsigned char c) noexcept {
-    return (c & 0xc0) == 0x80;
-}
+constexpr bool is_utf8_continuation (unsigned char c) noexcept { return {}; }
 
 /** @brief Combines a UTF-16 surrogate pair into a Unicode scalar value. */
 constexpr std::uint32_t surrogate_pair_to_scalar (std::uint32_t high,
-                                                  std::uint32_t low) noexcept {
-    // Reassemble the surrogate pair's two ten-bit payloads.
-    return supplementary_code_point_first
-           + ((high - high_surrogate_first) << 10)
-           + (low - low_surrogate_first);
-}
+                                                  std::uint32_t low) noexcept { return {}; }
 
 /** @brief Encodes one Unicode scalar value as UTF-8 bytes. */
-constexpr std::size_t encode_utf8 (char * out, std::uint32_t c) noexcept {
-    // Distribute the scalar's payload bits across UTF-8 code units.
-    if (c <= 0x7f) {
-        out[0] = static_cast<char> (c);
-        return 1;
-    } else if (c <= 0x7ff) {
-        out[0] = static_cast<char> (0xc0 | (c >> 6));
-        out[1] = static_cast<char> (0x80 | (c & 0x3f));
-        return 2;
-    } else if (c <= 0xffff) {
-        out[0] = static_cast<char> (0xe0 | (c >> 12));
-        out[1] = static_cast<char> (0x80 | ((c >> 6) & 0x3f));
-        out[2] = static_cast<char> (0x80 | (c & 0x3f));
-        return 3;
-    } else {
-        out[0] = static_cast<char> (0xf0 | (c >> 18));
-        out[1] = static_cast<char> (0x80 | ((c >> 12) & 0x3f));
-        out[2] = static_cast<char> (0x80 | ((c >> 6) & 0x3f));
-        out[3] = static_cast<char> (0x80 | (c & 0x3f));
-        return 4;
-    }
-}
+constexpr std::size_t encode_utf8 (char * out, std::uint32_t c) noexcept { return {}; }
 
 /** @brief Returns the length indicated by a valid UTF-8 leading byte. */
-constexpr std::size_t utf8_sequence_length (unsigned char lead) noexcept {
-    if (lead < 0x80) {
-        return 1;
-    }
-    if (0xc2 <= lead && lead <= 0xdf) {
-        return 2;
-    }
-    if (0xe0 <= lead && lead <= 0xef) {
-        return 3;
-    }
-    if (0xf0 <= lead && lead <= 0xf4) {
-        return 4;
-    }
-    return 0;
-}
+constexpr std::size_t utf8_sequence_length (unsigned char lead) noexcept { return {}; }
 
 /** @brief Decodes and validates one complete UTF-8 sequence. */
 constexpr bool decode_utf8 (unsigned char const * p, std::size_t n,
-                            std::uint32_t & cp, std::size_t & used) noexcept {
-    if (!n) {
-        return false;
-    }
-    unsigned char const b = p[0];
-    std::size_t const need = utf8_sequence_length (b);
-    if (!need || n < need) {
-        return false;
-    }
-    // Strip the UTF-8 prefix from the leading byte to seed the scalar value.
-    cp = b & (need == 1 ? 0x7f : need == 2 ? 0x1f : need == 3 ? 0x0f : 0x07);
-    for (std::size_t i = 1; i != need; ++i) {
-        if ((p[i] & 0xc0) != 0x80) {
-            return false;
-        }
-        // Append the continuation byte's six payload bits.
-        cp = (cp << 6) | (p[i] & 0x3f);
-    }
-    // Reject overlong UTF-8 encodings, surrogates, and values above U+10FFFF.
-    if ((need == 2 && cp < 0x80) || (need == 3 && cp < 0x800)
-        || (need == 4 && cp < supplementary_code_point_first)
-        || !is_scalar (cp)) {
-        return false;
-    }
-    used = need;
-    return true;
-}
+                            std::uint32_t & cp, std::size_t & used) noexcept { return {}; }
 
 /** @brief Converts an ACP-encoded path to UTF-16 for Win32. */
-inline std::wstring acp_path (std::error_code & ec, char const * path) {
-    std::wstring result;
-    if (!win32_acp_path (path, result, ec)) {
-        return std::wstring ();
-    }
-    return result;
-}
+inline std::wstring acp_path (std::error_code & ec, char const * path) { __builtin_trap() /* STUB: not implemented */; }
 
 /** @brief Selects the Windows code page represented by a C++ locale. */
-inline unsigned int locale_code_page (std::locale const & loc) {
-    std::string const name = loc.name ();
-    if (name == "C" || name == "POSIX") {
-        return windows_us_ascii_code_page;
-    }
-    std::string::size_type const dot = name.rfind ('.');
-    if (dot != std::string::npos) {
-        std::string const suffix = name.substr (dot + 1);
-        std::string lower = suffix;
-        std::transform (lower.begin (), lower.end (), lower.begin (),
-                        ::tolower);
-        if (lower == "utf8" || lower == "utf-8") {
-            return win32_utf8_code_page ();
-        }
-        char * end = nullptr;
-        unsigned long const cp = std::strtoul (suffix.c_str (), &end, 10);
-        if (end && !*end && cp) {
-            return static_cast<unsigned int> (cp);
-        }
-    }
-    return win32_acp_code_page ();
-}
+inline unsigned int locale_code_page (std::locale const & loc) { __builtin_trap() /* STUB: not implemented */; }
 
 /** @brief Encodes a Unicode scalar value as one or two UTF-16 code units. */
 template <typename CharT>
-constexpr std::size_t scalar_to_utf16 (CharT * out, std::uint32_t cp) noexcept {
-    if (cp <= 0xffff) {
-        out[0] = static_cast<CharT> (cp);
-        return 1;
-    }
-
-    // Split a supplementary scalar's 20 payload bits into a surrogate pair.
-    std::uint32_t const payload = cp - supplementary_code_point_first;
-    out[0] = static_cast<CharT> (high_surrogate_first + (payload >> 10));
-    out[1] = static_cast<CharT> (low_surrogate_first + (payload & 0x3ff));
-    return 2;
-}
+constexpr std::size_t scalar_to_utf16 (CharT * out, std::uint32_t cp) noexcept { return {}; }
 
 } // namespace detail
 
@@ -307,122 +191,26 @@ template <typename CharT> class utf8_codec;
 template <> class utf8_codec<char> {
   public:
     utf8_codec ()
-        : cp_ (0), max_char_size_ (0), code_page_error_ (), expected_ (0) {
-        set_code_page (detail::locale_code_page (std::locale ()));
-    }
+        : cp_ (0), max_char_size_ (0), code_page_error_ (), expected_ (0) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Resets conversion state for the supplied locale. */
-    void imbue (std::locale const & loc) {
-        set_code_page (detail::locale_code_page (loc));
-        pending_.clear ();
-        expected_ = 0;
-    }
+    void imbue (std::locale const & loc) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Encodes one narrow code unit into complete Unicode scalars. */
     bool encode (char ch, std::vector<std::uint32_t> & out,
-                 conversion_error_policy policy, std::error_code & ec) {
-        pending_.push_back (static_cast<unsigned char> (ch));
-        if (detail::win32_is_utf8_code_page (cp_)) {
-            if (pending_.size () == 1) {
-                unsigned char const b = pending_[0];
-                expected_ = detail::utf8_sequence_length (b);
-            }
-            if (expected_ && pending_.size () < expected_) {
-                return true;
-            }
-            std::uint32_t cp;
-            std::size_t used = 0;
-            if (expected_
-                && detail::decode_utf8 (&pending_[0], pending_.size (), cp,
-                                        used)) {
-                out.push_back (cp);
-            } else if (policy == conversion_error_policy::replace) {
-                out.push_back (detail::unicode_replacement_character);
-            } else {
-                ec = detail::text_error ();
-                return false;
-            }
-            pending_.clear ();
-            expected_ = 0;
-            return true;
-        }
-        if (code_page_error_) {
-            ec = code_page_error_;
-            return false;
-        }
-        if (pending_.size () == 1 && max_char_size_ > 1
-            && detail::win32_is_dbcs_lead_byte (cp_, pending_[0])) {
-            return true;
-        }
-        wchar_t w[2] = {};
-        int n = 0;
-        std::error_code ignored_error;
-        if (!detail::win32_multibyte_to_wide (
-                cp_, reinterpret_cast<char const *> (&pending_[0]),
-                static_cast<int> (pending_.size ()), w, 2, n,
-                ignored_error)) {
-            if (pending_.size () < max_char_size_) {
-                return true;
-            }
-            if (policy == conversion_error_policy::replace) {
-                out.push_back (detail::unicode_replacement_character);
-            } else {
-                ec = detail::text_error ();
-                return false;
-            }
-        } else if (n == 2 && detail::is_high_surrogate (w[0])
-                   && detail::is_low_surrogate (w[1])) {
-            out.push_back (detail::surrogate_pair_to_scalar (w[0], w[1]));
-        } else {
-            out.push_back (static_cast<std::uint32_t> (w[0]));
-        }
-        pending_.clear ();
-        return true;
-    }
+                 conversion_error_policy policy, std::error_code & ec) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Resolves an incomplete narrow sequence at end of input. */
     bool finish (std::vector<std::uint32_t> & out,
-                 conversion_error_policy policy, std::error_code & ec) {
-        if (pending_.empty ()) {
-            return true;
-        }
-        if (policy == conversion_error_policy::replace) {
-            out.push_back (detail::unicode_replacement_character);
-            pending_.clear ();
-            return true;
-        }
-        ec = detail::text_error ();
-        return false;
-    }
+                 conversion_error_policy policy, std::error_code & ec) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Converts one Unicode scalar to the active narrow code page. */
     bool decode (std::uint32_t cp, char * out, std::size_t & n,
-                 conversion_error_policy policy, std::error_code & ec) {
-        wchar_t w[2];
-        std::size_t const wn = detail::scalar_to_utf16 (w, cp);
-        bool used_default = false;
-        int count = 0;
-        if (!detail::win32_wide_to_multibyte (
-                cp_, w, static_cast<int> (wn), out,
-                static_cast<int> (detail::maximum_decoded_code_units), true,
-                used_default, count, ec)) {
-            return false;
-        }
-        if (used_default && policy == conversion_error_policy::fail) {
-            ec = detail::text_error ();
-            return false;
-        }
-        n = static_cast<std::size_t> (count);
-        return true;
-    }
+                 conversion_error_policy policy, std::error_code & ec) { __builtin_trap() /* STUB: not implemented */; }
 
   private:
     /** @brief Caches conversion metadata for a Windows code page. */
-    void set_code_page (unsigned int code_page) {
-        cp_ = code_page;
-        max_char_size_ =
-            detail::win32_code_page_max_char_size (cp_, code_page_error_);
-    }
+    void set_code_page (unsigned int code_page) { __builtin_trap() /* STUB: not implemented */; }
 
     unsigned int cp_;
     std::size_t max_char_size_;
@@ -441,70 +229,22 @@ template <> class utf8_codec<char> {
  */
 template <typename CharT> class utf16_codec {
   public:
-    utf16_codec () : high_ (0) {
-    }
+    utf16_codec () : high_ (0) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Resets pending UTF-16 conversion state. */
-    void imbue (std::locale const &) {
-        high_ = 0;
-    }
+    void imbue (std::locale const &) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Encodes one UTF-16 code unit into complete Unicode scalars. */
     bool encode (CharT ch, std::vector<std::uint32_t> & out,
-                 conversion_error_policy policy, std::error_code & ec) {
-        std::uint32_t const c = static_cast<std::uint32_t> (ch);
-        if (high_) {
-            if (detail::is_low_surrogate (c)) {
-                out.push_back (detail::surrogate_pair_to_scalar (high_, c));
-            } else if (policy == conversion_error_policy::replace) {
-                out.push_back (detail::unicode_replacement_character);
-                high_ = 0;
-                return encode (ch, out, policy, ec);
-            } else {
-                ec = detail::text_error ();
-                return false;
-            }
-            high_ = 0;
-            return true;
-        }
-        if (detail::is_high_surrogate (c)) {
-            high_ = c;
-            return true;
-        }
-        if (detail::is_low_surrogate (c)) {
-            if (policy == conversion_error_policy::replace) {
-                out.push_back (detail::unicode_replacement_character);
-            } else {
-                ec = detail::text_error ();
-                return false;
-            }
-        } else {
-            out.push_back (c);
-        }
-        return true;
-    }
+                 conversion_error_policy policy, std::error_code & ec) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Resolves a pending high surrogate at end of input. */
     bool finish (std::vector<std::uint32_t> & out,
-                 conversion_error_policy policy, std::error_code & ec) {
-        if (!high_) {
-            return true;
-        }
-        high_ = 0;
-        if (policy == conversion_error_policy::replace) {
-            out.push_back (detail::unicode_replacement_character);
-            return true;
-        }
-        ec = detail::text_error ();
-        return false;
-    }
+                 conversion_error_policy policy, std::error_code & ec) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Converts one Unicode scalar to UTF-16 code units. */
     bool decode (std::uint32_t cp, CharT * out, std::size_t & n,
-                 conversion_error_policy, std::error_code &) {
-        n = detail::scalar_to_utf16 (out, cp);
-        return true;
-    }
+                 conversion_error_policy, std::error_code &) { __builtin_trap() /* STUB: not implemented */; }
 
   private:
     std::uint32_t high_;
@@ -520,104 +260,41 @@ template <> class utf8_codec<char16_t> : public utf16_codec<char16_t> {};
 template <> class utf8_codec<char32_t> {
   public:
     /** @brief Accepts a locale without changing scalar conversion. */
-    void imbue (std::locale const &) {
-    }
+    void imbue (std::locale const &) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Validates and emits one UTF-32 scalar value. */
     bool encode (char32_t ch, std::vector<std::uint32_t> & out,
-                 conversion_error_policy p, std::error_code & ec) {
-        std::uint32_t const c = static_cast<std::uint32_t> (ch);
-        if (detail::is_scalar (c)) {
-            out.push_back (c);
-        } else if (p == conversion_error_policy::replace) {
-            out.push_back (detail::unicode_replacement_character);
-        } else {
-            ec = detail::text_error ();
-            return false;
-        }
-        return true;
-    }
+                 conversion_error_policy p, std::error_code & ec) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Completes the stateless UTF-32 conversion. */
     bool finish (std::vector<std::uint32_t> &, conversion_error_policy,
-                 std::error_code &) {
-        return true;
-    }
+                 std::error_code &) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Converts one Unicode scalar to a UTF-32 code unit. */
     bool decode (std::uint32_t cp, char32_t * out, std::size_t & n,
-                 conversion_error_policy, std::error_code &) {
-        out[0] = static_cast<char32_t> (cp);
-        n = 1;
-        return true;
-    }
+                 conversion_error_policy, std::error_code &) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #if defined(__cpp_char8_t)
 /** @brief Validating UTF-8 codec for C++20 `char8_t`. */
 template <> class utf8_codec<char8_t> {
   public:
-    utf8_codec () : expected_ (0) {
-    }
+    utf8_codec () : expected_ (0) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Resets pending UTF-8 conversion state. */
-    void imbue (std::locale const &) {
-        pending_.clear ();
-        expected_ = 0;
-    }
+    void imbue (std::locale const &) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Encodes and validates one UTF-8 code unit. */
     bool encode (char8_t c, std::vector<std::uint32_t> & out,
-                 conversion_error_policy policy, std::error_code & ec) {
-        pending_.push_back (static_cast<unsigned char> (c));
-        if (pending_.size () == 1) {
-            unsigned char const b = pending_[0];
-            expected_ = detail::utf8_sequence_length (b);
-        }
-        if (expected_ && pending_.size () < expected_) {
-            return true;
-        }
-        std::uint32_t cp;
-        std::size_t used = 0;
-        if (expected_
-            && detail::decode_utf8 (&pending_[0], pending_.size (), cp, used)) {
-            out.push_back (cp);
-        } else if (policy == conversion_error_policy::replace) {
-            out.push_back (detail::unicode_replacement_character);
-        } else {
-            ec = detail::text_error ();
-            return false;
-        }
-        pending_.clear ();
-        expected_ = 0;
-        return true;
-    }
+                 conversion_error_policy policy, std::error_code & ec) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Resolves an incomplete UTF-8 sequence at end of input. */
     bool finish (std::vector<std::uint32_t> & out,
-                 conversion_error_policy policy, std::error_code & ec) {
-        if (pending_.empty ()) {
-            return true;
-        }
-        if (policy == conversion_error_policy::replace) {
-            out.push_back (detail::unicode_replacement_character);
-            pending_.clear ();
-            return true;
-        }
-        ec = detail::text_error ();
-        return false;
-    }
+                 conversion_error_policy policy, std::error_code & ec) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Converts one Unicode scalar to UTF-8 code units. */
     bool decode (std::uint32_t cp, char8_t * out, std::size_t & n,
-                 conversion_error_policy, std::error_code &) {
-        char b[detail::maximum_utf8_sequence_length];
-        n = detail::encode_utf8 (b, cp);
-        for (std::size_t i = 0; i < n; ++i) {
-            out[i] = static_cast<char8_t> (b[i]);
-        }
-        return true;
-    }
+                 conversion_error_policy, std::error_code &) { __builtin_trap() /* STUB: not implemented */; }
 
   private:
     std::vector<unsigned char> pending_;
@@ -669,14 +346,9 @@ class basic_win32_filebuf : public std::basic_streambuf<CharT, Traits> {
           owned_byte_buffer_ (detail::default_byte_buffer_size),
           byte_buffer_ (&owned_byte_buffer_[0]),
           byte_capacity_ (owned_byte_buffer_.size ()), byte_size_ (0),
-          read_buffer_begin_ (0), read_buffer_size_ (0) {
-        codec_.imbue (this->getloc ());
-        this->setg (nullptr, nullptr, nullptr);
-    }
+          read_buffer_begin_ (0), read_buffer_size_ (0) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~basic_win32_filebuf () override {
-        (void) close ();
-    }
+    ~basic_win32_filebuf () override { __builtin_trap() /* STUB: not implemented */; }
 
     basic_win32_filebuf (basic_win32_filebuf const &) = delete;
     basic_win32_filebuf & operator= (basic_win32_filebuf const &) = delete;
@@ -684,134 +356,39 @@ class basic_win32_filebuf : public std::basic_streambuf<CharT, Traits> {
     [[nodiscard]]
     basic_win32_filebuf *
     open (wchar_t const * path, openmode mode,
-          win32_open_options const & opts = win32_open_options ()) {
-        if (is_open () || !path) {
-            last_error_ = std::make_error_code (std::errc::invalid_argument);
-            return nullptr;
-        }
-        if (!(mode & (std::ios_base::in | std::ios_base::out))
-            && (mode & (std::ios_base::app | std::ios_base::trunc))) {
-            mode |= std::ios_base::out;
-        }
-        DWORD access = 0;
-        if (mode & (std::ios_base::in | std::ios_base::out)) {
-            access |= GENERIC_READ;
-        }
-        if (mode & std::ios_base::out) {
-            access |=
-                (mode & std::ios_base::app) ? FILE_APPEND_DATA : GENERIC_WRITE;
-        }
-        if (!access) {
-            last_error_ = std::make_error_code (std::errc::invalid_argument);
-            return nullptr;
-        }
-        DWORD disposition = OPEN_EXISTING;
-        if (mode & std::ios_base::trunc) {
-            disposition = CREATE_ALWAYS;
-        } else if (mode & std::ios_base::app) {
-            disposition = OPEN_ALWAYS;
-        } else if ((mode & std::ios_base::out) && !(mode & std::ios_base::in)) {
-            disposition = CREATE_ALWAYS;
-        }
-#if defined(__cpp_lib_ios_noreplace)
-        if (mode & std::ios_base::noreplace) {
-            disposition = CREATE_NEW;
-        }
-#endif
-        HANDLE const h =
-            CreateFileW (path, access, opts.share_mode, nullptr, disposition,
-                         FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (h == INVALID_HANDLE_VALUE) {
-            last_error_ = detail::windows_error ();
-            return nullptr;
-        }
-        handle_ = h;
-        mode_ = mode;
-        options_ = opts;
-        offset_ = 0;
-        clear_byte_buffer ();
-        clear_get_area ();
-        last_error_.clear ();
-        direction_ = none;
-        conversion_started_ = false;
-        codec_.imbue (this->getloc ());
-        if (mode & (std::ios_base::ate | std::ios_base::app)) {
-            if (!file_size (offset_)) {
-                CloseHandle (handle_);
-                handle_ = INVALID_HANDLE_VALUE;
-                mode_ = openmode (0);
-                return nullptr;
-            }
-        }
-        return this;
-    }
+          win32_open_options const & opts = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
     basic_win32_filebuf *
     open (char const * path, openmode mode,
-          win32_open_options const & opts = win32_open_options ()) {
-        std::error_code ec;
-        std::wstring const wide = detail::acp_path (ec, path);
-        if (ec) {
-            last_error_ = ec;
-            return nullptr;
-        }
-        return open (wide.c_str (), mode, opts);
-    }
+          win32_open_options const & opts = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
     basic_win32_filebuf *
     open (std::wstring const & p, openmode m,
-          win32_open_options const & o = win32_open_options ()) {
-        return open (p.c_str (), m, o);
-    }
+          win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
     basic_win32_filebuf *
     open (std::string const & p, openmode m,
-          win32_open_options const & o = win32_open_options ()) {
-        return open (p.c_str (), m, o);
-    }
+          win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 #if defined(LOG4CPLUS_HELPERS_WIN32_FSTREAM_HAS_FILESYSTEM)
     [[nodiscard]]
     basic_win32_filebuf *
     open (std::filesystem::path const & p, openmode m,
-          win32_open_options const & o = win32_open_options ()) {
-        return open (p.c_str (), m, o);
-    }
+          win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 #endif
     [[nodiscard]]
-    basic_win32_filebuf * close () {
-        if (!is_open ()) {
-            return nullptr;
-        }
-        bool ok = sync () == 0;
-        if (!CloseHandle (handle_)) {
-            last_error_ = detail::windows_error ();
-            ok = false;
-        }
-        handle_ = INVALID_HANDLE_VALUE;
-        mode_ = openmode (0);
-        direction_ = none;
-        clear_byte_buffer ();
-        clear_get_area ();
-        return ok ? this : nullptr;
-    }
+    basic_win32_filebuf * close () { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
-    bool is_open () const {
-        return handle_ != INVALID_HANDLE_VALUE;
-    }
+    bool is_open () const { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
-    native_handle_type native_handle () const {
-        return handle_;
-    }
+    native_handle_type native_handle () const { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
-    std::error_code last_error () const {
-        return last_error_;
-    }
+    std::error_code last_error () const { __builtin_trap() /* STUB: not implemented */; }
 
   protected:
     /**
@@ -822,554 +399,101 @@ class basic_win32_filebuf : public std::basic_streambuf<CharT, Traits> {
      * unchanged while this buffer uses it. Passing `(nullptr, 0)` selects the
      * minimally buffered four-byte internal mode.
      */
-    basic_win32_filebuf * setbuf (char_type * s, std::streamsize n) override {
-        if (is_open ()) {
-            last_error_ = std::make_error_code (std::errc::invalid_argument);
-            return nullptr;
-        }
+    basic_win32_filebuf * setbuf (char_type * s, std::streamsize n) override { __builtin_trap() /* STUB: not implemented */; }
 
-        if (!s && n == 0) {
-            owned_byte_buffer_.assign (detail::maximum_utf8_sequence_length, 0);
-            byte_buffer_ = &owned_byte_buffer_[0];
-            byte_capacity_ = owned_byte_buffer_.size ();
-            clear_byte_buffer ();
-            last_error_.clear ();
-            return this;
-        }
+    int_type overflow (int_type ch = Traits::eof ()) override { __builtin_trap() /* STUB: not implemented */; }
 
-        if (!s || n <= 0
-            || static_cast<std::uintmax_t> (n)
-                   > (std::numeric_limits<std::size_t>::max) ()
-                         / sizeof (char_type)) {
-            last_error_ = std::make_error_code (std::errc::invalid_argument);
-            return nullptr;
-        }
+    std::streamsize xsputn (char_type const * s, std::streamsize n) override { __builtin_trap() /* STUB: not implemented */; }
 
-        std::size_t const capacity =
-            static_cast<std::size_t> (n) * sizeof (char_type);
-        if (capacity < detail::maximum_utf8_sequence_length) {
-            last_error_ = std::make_error_code (std::errc::invalid_argument);
-            return nullptr;
-        }
+    int sync () override { __builtin_trap() /* STUB: not implemented */; }
 
-        byte_buffer_ = reinterpret_cast<char *> (s);
-        byte_capacity_ = capacity;
-        clear_byte_buffer ();
-        last_error_.clear ();
-        return this;
-    }
-
-    int_type overflow (int_type ch = Traits::eof ()) override {
-        if (!(mode_ & std::ios_base::out) || !is_open ()) {
-            return Traits::eof ();
-        }
-        if (!prepare_write ()) {
-            return Traits::eof ();
-        }
-        if (!Traits::eq_int_type (ch, Traits::eof ())) {
-            std::vector<std::uint32_t> cps;
-            if (!codec_.encode (Traits::to_char_type (ch), cps,
-                                options_.conversion_errors, last_error_)) {
-                return Traits::eof ();
-            }
-            conversion_started_ = true;
-            if (!emit (cps)) {
-                return Traits::eof ();
-            }
-        }
-        return Traits::not_eof (ch);
-    }
-
-    std::streamsize xsputn (char_type const * s, std::streamsize n) override {
-        std::streamsize done = 0;
-        for (; done < n; ++done) {
-            if (Traits::eq_int_type (overflow (Traits::to_int_type (s[done])),
-                                     Traits::eof ())) {
-                break;
-            }
-        }
-        return done;
-    }
-
-    int sync () override {
-        if (direction_ == writing) {
-            std::vector<std::uint32_t> cps;
-            if (!codec_.finish (cps, options_.conversion_errors, last_error_)
-                || !emit (cps) || !flush_bytes ()) {
-                return -1;
-            }
-        }
-        return 0;
-    }
-
-    int_type underflow () override {
-        if (!(mode_ & std::ios_base::in) || !is_open ()) {
-            return Traits::eof ();
-        }
-        if (this->gptr () && this->gptr () < this->egptr ()) {
-            return Traits::to_int_type (*this->gptr ());
-        }
-        if (!prepare_read ()) {
-            return Traits::eof ();
-        }
-
-        bool const preserve =
-            this->gptr () && this->eback () && this->gptr () > this->eback ();
-        char_type previous = char_type ();
-        bool previous_position_safe = false;
-        std::uint64_t previous_begin = 0;
-        if (preserve) {
-            previous = this->gptr ()[-1];
-            if (get_count_ == 1) {
-                previous_position_safe = true;
-                previous_begin = get_begin_;
-            } else if (get_count_ == 0 && has_putback_) {
-                previous_position_safe = putback_position_safe_;
-                previous_begin = putback_begin_;
-            }
-        }
-
-        std::uint32_t cp;
-        std::uint64_t begin = offset_, end = offset_;
-        if (!read_scalar (cp, end)) {
-            install_get_area (preserve, previous, previous_position_safe,
-                              previous_begin, 0);
-            return Traits::eof ();
-        }
-        if (!(mode_ & std::ios_base::binary) && begin == 0
-            && cp == detail::unicode_byte_order_mark) {
-            begin = end;
-            if (!read_scalar (cp, end)) {
-                install_get_area (preserve, previous, previous_position_safe,
-                                  previous_begin, 0);
-                return Traits::eof ();
-            }
-        }
-        if (!(mode_ & std::ios_base::binary) && cp == '\r') {
-            std::uint32_t next;
-            std::uint64_t peek = end;
-            if (read_scalar (next, peek) && next == '\n') {
-                cp = '\n';
-                end = peek;
-            }
-        }
-        std::size_t count = 0;
-        if (!codec_.decode (cp, get_buf_ + 1, count, options_.conversion_errors,
-                            last_error_)) {
-            install_get_area (preserve, previous, previous_position_safe,
-                              previous_begin, 0);
-            return Traits::eof ();
-        }
-        get_begin_ = begin;
-        get_end_ = end;
-        offset_ = end;
-        conversion_started_ = true;
-        install_get_area (preserve, previous, previous_position_safe,
-                          previous_begin, count);
-        return Traits::to_int_type (*this->gptr ());
-    }
+    int_type underflow () override { __builtin_trap() /* STUB: not implemented */; }
 
     pos_type seekoff (off_type off, std::ios_base::seekdir way,
                       openmode = std::ios_base::in
-                                 | std::ios_base::out) override {
-        if (sync () != 0) {
-            return bad_pos ();
-        }
-        std::uint64_t base = 0;
-        if (way == std::ios_base::beg) {
-            base = 0;
-        } else if (way == std::ios_base::end) {
-            if (!file_size (base)) {
-                return bad_pos ();
-            }
-        } else if (way == std::ios_base::cur) {
-            if (!current_position (base)) {
-                return bad_pos ();
-            }
-            if (off == 0) {
-                return position_representable (base)
-                           ? pos_type (static_cast<off_type> (base))
-                           : bad_pos ();
-            }
-        } else {
-            return bad_pos ();
-        }
-
-        std::uint64_t target = 0;
-        if (!add_offset (target, base, off)
-            || !resynchronize_position (target)) {
-            return bad_pos ();
-        }
-        reset_position (target);
-        return pos_type (static_cast<off_type> (target));
-    }
+                                 | std::ios_base::out) override { __builtin_trap() /* STUB: not implemented */; }
 
     pos_type seekpos (pos_type p, openmode = std::ios_base::in
-                                             | std::ios_base::out) override {
-        if (sync () != 0) {
-            return bad_pos ();
-        }
-        off_type const o = static_cast<off_type> (p);
-        if (o < 0
-            || static_cast<std::uintmax_t> (o)
-                   > (std::numeric_limits<std::uint64_t>::max) ()) {
-            return bad_pos ();
-        }
-        std::uint64_t target = static_cast<std::uint64_t> (o);
-        if (!resynchronize_position (target)) {
-            return bad_pos ();
-        }
-        reset_position (target);
-        return pos_type (static_cast<off_type> (target));
-    }
+                                             | std::ios_base::out) override { __builtin_trap() /* STUB: not implemented */; }
 
-    void imbue (std::locale const & loc) override {
-        if (conversion_started_) {
-            throw std::ios_base::failure ("encoding cannot change after I/O",
-                                          detail::text_error ());
-        }
-        codec_.imbue (loc);
-    }
+    void imbue (std::locale const & loc) override { __builtin_trap() /* STUB: not implemented */; }
 
   private:
     enum direction { none, reading, writing };
 
     /** @brief Returns the stream position used to report seek failure. */
     [[nodiscard]]
-    static pos_type bad_pos () {
-        return pos_type (off_type (-1));
-    }
+    static pos_type bad_pos () { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Tests whether a byte offset fits in the stream position type. */
     [[nodiscard]]
     static constexpr bool
-    position_representable (std::uint64_t position) noexcept {
-        return static_cast<std::uintmax_t> (position)
-               <= static_cast<std::uintmax_t> (
-                   (std::numeric_limits<off_type>::max) ());
-    }
+    position_representable (std::uint64_t position) noexcept { return {}; }
 
     /** @brief Adds a signed byte displacement without wrapping. */
     [[nodiscard]]
     static constexpr bool
     add_offset (std::uint64_t & target, std::uint64_t base,
-                off_type displacement) noexcept {
-        if (displacement >= 0) {
-            std::uintmax_t const amount =
-                static_cast<std::uintmax_t> (displacement);
-            if (amount > (std::numeric_limits<std::uint64_t>::max) ()
-                || base > (std::numeric_limits<std::uint64_t>::max) ()
-                              - static_cast<std::uint64_t> (amount)) {
-                return false;
-            }
-            target = base + static_cast<std::uint64_t> (amount);
-        } else {
-            std::uintmax_t const amount =
-                static_cast<std::uintmax_t> (-(displacement + 1)) + 1;
-            if (amount > base) {
-                return false;
-            }
-            target = base - static_cast<std::uint64_t> (amount);
-        }
-        return position_representable (target);
-    }
+                off_type displacement) noexcept { return {}; }
 
     /** @brief Advances a byte target to a syntactic UTF-8 boundary. */
     [[nodiscard]]
-    bool resynchronize_position (std::uint64_t & target) {
-        if (target == 0) {
-            return true;
-        }
-
-        std::uint64_t size = 0;
-        if (!file_size (size)) {
-            return false;
-        }
-        if (target >= size) {
-            return position_representable (target);
-        }
-
-        unsigned char byte = 0;
-        while (target < size) {
-            if (!read_byte (byte, target)) {
-                std::uint64_t updated_size = 0;
-                return file_size (updated_size) && target >= updated_size;
-            }
-            if (!detail::is_utf8_continuation (byte)) {
-                return position_representable (target);
-            }
-            ++target;
-        }
-        return position_representable (target);
-    }
+    bool resynchronize_position (std::uint64_t & target) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Clears decoded input and its one-code-unit putback area. */
-    void clear_get_area () {
-        get_count_ = 0;
-        has_putback_ = false;
-        putback_position_safe_ = false;
-        putback_begin_ = 0;
-        this->setg (nullptr, nullptr, nullptr);
-    }
+    void clear_get_area () { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Installs decoded input with an optional putback code unit. */
     void install_get_area (bool preserve, char_type previous,
                            bool previous_position_safe,
-                           std::uint64_t previous_begin, std::size_t count) {
-        char_type * const current = get_buf_ + 1;
-        if (preserve) {
-            get_buf_[0] = previous;
-            has_putback_ = true;
-            putback_position_safe_ = previous_position_safe;
-            putback_begin_ = previous_begin;
-            this->setg (get_buf_, current, current + count);
-        } else {
-            has_putback_ = false;
-            putback_position_safe_ = false;
-            putback_begin_ = 0;
-            this->setg (current, current, current + count);
-        }
-        get_count_ = count;
-    }
+                           std::uint64_t previous_begin, std::size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Returns the safe external offset represented by the get area. */
     [[nodiscard]]
-    bool current_position (std::uint64_t & position) const {
-        if (!this->gptr ()) {
-            position = offset_;
-            return true;
-        }
-        if (this->gptr () == this->egptr ()) {
-            position = offset_;
-            return true;
-        }
-        char_type const * const current = get_buf_ + 1;
-        if (this->gptr () == current) {
-            position = get_begin_;
-            return true;
-        }
-        if (has_putback_ && this->gptr () == this->eback ()
-            && putback_position_safe_) {
-            position = putback_begin_;
-            return true;
-        }
-        return false;
-    }
+    bool current_position (std::uint64_t & position) const { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Clears pending output and cached input byte ranges. */
-    void clear_byte_buffer () {
-        byte_size_ = 0;
-        read_buffer_begin_ = 0;
-        read_buffer_size_ = 0;
-    }
+    void clear_byte_buffer () { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Resets buffering and conversion state at a byte offset. */
-    void reset_position (std::uint64_t p) {
-        offset_ = p;
-        direction_ = none;
-        clear_byte_buffer ();
-        codec_.imbue (this->getloc ());
-        clear_get_area ();
-    }
+    void reset_position (std::uint64_t p) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Changes direction to output while preserving a safe cursor. */
     [[nodiscard]]
-    bool prepare_write () {
-        if (direction_ == reading) {
-            std::uint64_t position = 0;
-            if (!current_position (position)) {
-                last_error_ = detail::text_error ();
-                return false;
-            }
-            offset_ = position;
-            clear_byte_buffer ();
-            clear_get_area ();
-            codec_.imbue (this->getloc ());
-        }
-        direction_ = writing;
-        return true;
-    }
+    bool prepare_write () { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Changes direction to input after flushing pending output. */
     [[nodiscard]]
-    bool prepare_read () {
-        if (direction_ == writing && sync () != 0) {
-            return false;
-        }
-        if (direction_ == writing) {
-            clear_byte_buffer ();
-        }
-        direction_ = reading;
-        return true;
-    }
+    bool prepare_read () { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Encodes Unicode scalars into the pending UTF-8 byte buffer. */
     [[nodiscard]]
-    bool emit (std::vector<std::uint32_t> const & cps) {
-        for (std::size_t i = 0; i < cps.size (); ++i) {
-            if (!(mode_ & std::ios_base::binary) && cps[i] == '\n') {
-                char const carriage_return = '\r';
-                if (!queue_bytes (&carriage_return, 1)) {
-                    return false;
-                }
-            }
-            char encoded[detail::maximum_utf8_sequence_length];
-            std::size_t const count = detail::encode_utf8 (encoded, cps[i]);
-            if (!queue_bytes (encoded, count)) {
-                return false;
-            }
-        }
-        return true;
-    }
+    bool emit (std::vector<std::uint32_t> const & cps) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Copies bytes into the bounded output buffer, flushing as needed.
      */
     [[nodiscard]]
-    bool queue_bytes (char const * bytes, std::size_t count) {
-        std::size_t copied = 0;
-        while (copied != count) {
-            if (byte_size_ == byte_capacity_ && !flush_bytes ()) {
-                return false;
-            }
-            std::size_t const available = byte_capacity_ - byte_size_;
-            std::size_t const amount = (std::min) (available, count - copied);
-            std::memcpy (byte_buffer_ + byte_size_, bytes + copied, amount);
-            byte_size_ += amount;
-            copied += amount;
-        }
-        return true;
-    }
+    bool queue_bytes (char const * bytes, std::size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Writes all pending UTF-8 bytes using positional Win32 I/O. */
     [[nodiscard]]
-    bool flush_bytes () {
-        std::size_t done = 0;
-        while (done < byte_size_) {
-            DWORD const chunk = static_cast<DWORD> ((std::min) (
-                byte_size_ - done, static_cast<std::size_t> (
-                                       (std::numeric_limits<DWORD>::max) ())));
-            OVERLAPPED ov = {};
-            std::uint64_t const at = offset_;
-            if (mode_ & std::ios_base::app) {
-                ov.Offset = 0xffffffffu;
-                ov.OffsetHigh = 0xffffffffu;
-            } else {
-                ov.Offset = static_cast<DWORD> (at);
-                ov.OffsetHigh = static_cast<DWORD> (at >> 32);
-            }
-            DWORD written = 0;
-            if (!WriteFile (handle_, byte_buffer_ + done, chunk, &written,
-                            &ov)) {
-                last_error_ = detail::windows_error ();
-                return false;
-            }
-            if (!written) {
-                last_error_ = std::make_error_code (std::errc::io_error);
-                return false;
-            }
-            done += written;
-            if (mode_ & std::ios_base::app) {
-                if (!file_size (offset_)) {
-                    return false;
-                }
-            } else {
-                offset_ += written;
-            }
-        }
-        byte_size_ = 0;
-        return true;
-    }
+    bool flush_bytes () { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Refills the raw input cache from an explicit file offset. */
     [[nodiscard]]
-    bool fill_read_buffer (std::uint64_t at) {
-        OVERLAPPED ov = {};
-        ov.Offset = static_cast<DWORD> (at);
-        ov.OffsetHigh = static_cast<DWORD> (at >> 32);
-        DWORD const request = static_cast<DWORD> ((std::min) (
-            byte_capacity_,
-            static_cast<std::size_t> ((std::numeric_limits<DWORD>::max) ())));
-        DWORD got = 0;
-        if (!ReadFile (handle_, byte_buffer_, request, &got, &ov)) {
-            last_error_ = detail::windows_error ();
-            read_buffer_size_ = 0;
-            return false;
-        }
-        read_buffer_begin_ = at;
-        read_buffer_size_ = got;
-        return got != 0;
-    }
+    bool fill_read_buffer (std::uint64_t at) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Reads one byte from the cached positional input window. */
     [[nodiscard]]
-    bool read_byte (unsigned char & b, std::uint64_t at) {
-        if (at < read_buffer_begin_
-            || at - read_buffer_begin_ >= read_buffer_size_) {
-            if (!fill_read_buffer (at)) {
-                return false;
-            }
-        }
-        b = static_cast<unsigned char> (
-            byte_buffer_[static_cast<std::size_t> (at - read_buffer_begin_)]);
-        return true;
-    }
+    bool read_byte (unsigned char & b, std::uint64_t at) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Reads and validates one UTF-8 scalar at a byte offset. */
     [[nodiscard]]
-    bool read_scalar (std::uint32_t & cp, std::uint64_t & at) {
-        unsigned char b[4];
-        if (!read_byte (b[0], at)) {
-            return false;
-        }
-        std::size_t const need = detail::utf8_sequence_length (b[0]);
-        if (!need) {
-            if (options_.conversion_errors
-                == conversion_error_policy::replace) {
-                cp = detail::unicode_replacement_character;
-                ++at;
-                return true;
-            }
-            last_error_ = detail::text_error ();
-            return false;
-        }
-        for (std::size_t i = 1; i < need; ++i) {
-            if (!read_byte (b[i], at + i)) {
-                if (options_.conversion_errors
-                    == conversion_error_policy::replace) {
-                    cp = detail::unicode_replacement_character;
-                    ++at;
-                    return true;
-                }
-                last_error_ = detail::text_error ();
-                return false;
-            }
-        }
-        std::size_t used = 0;
-        if (!detail::decode_utf8 (b, need, cp, used)) {
-            if (options_.conversion_errors
-                == conversion_error_policy::replace) {
-                cp = detail::unicode_replacement_character;
-                ++at;
-                return true;
-            }
-            last_error_ = detail::text_error ();
-            return false;
-        }
-        at += used;
-        return true;
-    }
+    bool read_scalar (std::uint32_t & cp, std::uint64_t & at) { __builtin_trap() /* STUB: not implemented */; }
 
     /** @brief Queries the current 64-bit file size. */
     [[nodiscard]]
-    bool file_size (std::uint64_t & size) {
-        LARGE_INTEGER s = {};
-        if (!GetFileSizeEx (handle_, &s)) {
-            last_error_ = detail::windows_error ();
-            return false;
-        }
-        size = static_cast<std::uint64_t> (s.QuadPart);
-        return true;
-    }
+    bool file_size (std::uint64_t & size) { __builtin_trap() /* STUB: not implemented */; }
 
     HANDLE handle_;
     openmode mode_;
@@ -1408,71 +532,36 @@ class basic_win32_stream_base
     using filebuf_type = basic_win32_filebuf<CharT, Traits, Codec>;
     using openmode = std::ios_base::openmode;
 
-    basic_win32_stream_base () : holder (), StreamT (&this->buf) {
-    }
+    basic_win32_stream_base () : holder (), StreamT (&this->buf) { __builtin_trap() /* STUB: not implemented */; }
 
-    filebuf_type * rdbuf () const {
-        return const_cast<filebuf_type *> (&this->buf);
-    }
+    filebuf_type * rdbuf () const { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
-    bool is_open () const {
-        return this->buf.is_open ();
-    }
+    bool is_open () const { __builtin_trap() /* STUB: not implemented */; }
 
-    void close () {
-        if (!this->buf.close ()) {
-            this->setstate (std::ios_base::failbit);
-        }
-    }
+    void close () { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
-    HANDLE native_handle () const {
-        return this->buf.native_handle ();
-    }
+    HANDLE native_handle () const { __builtin_trap() /* STUB: not implemented */; }
 
     [[nodiscard]]
-    std::error_code last_error () const {
-        return this->buf.last_error ();
-    }
+    std::error_code last_error () const { __builtin_trap() /* STUB: not implemented */; }
 
   protected:
     void open_file (wchar_t const * p, openmode m,
-                    win32_open_options const & o) {
-        if (!this->buf.open (p, m, o)) {
-            this->setstate (std::ios_base::failbit);
-        } else {
-            this->clear ();
-        }
-    }
+                    win32_open_options const & o) { __builtin_trap() /* STUB: not implemented */; }
 
     void open_file (char const * p, openmode m,
-                    win32_open_options const & o) {
-        if (!this->buf.open (p, m, o)) {
-            this->setstate (std::ios_base::failbit);
-        } else {
-            this->clear ();
-        }
-    }
+                    win32_open_options const & o) { __builtin_trap() /* STUB: not implemented */; }
 
     void open_file (std::wstring const & p, openmode m,
-                    win32_open_options const & o) {
-        open_file (p.c_str (), m, o);
-    }
+                    win32_open_options const & o) { __builtin_trap() /* STUB: not implemented */; }
 
     void open_file (std::string const & p, openmode m,
-                    win32_open_options const & o) {
-        open_file (p.c_str (), m, o);
-    }
+                    win32_open_options const & o) { __builtin_trap() /* STUB: not implemented */; }
 #if defined(LOG4CPLUS_HELPERS_WIN32_FSTREAM_HAS_FILESYSTEM)
     void open_file (std::filesystem::path const & p, openmode m,
-                    win32_open_options const & o) {
-        if (!this->buf.open (p, m, o)) {
-            this->setstate (std::ios_base::failbit);
-        } else {
-            this->clear ();
-        }
-    }
+                    win32_open_options const & o) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 };
 } // namespace detail
@@ -1505,76 +594,55 @@ class basic_win32_fstream
     using filebuf_type = typename base::filebuf_type;
     using openmode = typename base::openmode;
 
-    basic_win32_fstream () : base () {
-    }
+    basic_win32_fstream () : base () { __builtin_trap() /* STUB: not implemented */; }
 
     explicit basic_win32_fstream (
         wchar_t const * p, openmode m = std::ios_base::in | std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 
     explicit basic_win32_fstream (
         char const * p, openmode m = std::ios_base::in | std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 
     explicit basic_win32_fstream (
         std::wstring const & p,
         openmode m = std::ios_base::in | std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 
     explicit basic_win32_fstream (
         std::string const & p,
         openmode m = std::ios_base::in | std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 #if defined(LOG4CPLUS_HELPERS_WIN32_FSTREAM_HAS_FILESYSTEM)
     explicit basic_win32_fstream (
         std::filesystem::path const & p,
         openmode m = std::ios_base::in | std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 #endif
     void open (wchar_t const * p,
                openmode m = std::ios_base::in | std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     void open (char const * p,
                openmode m = std::ios_base::in | std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     void open (std::wstring const & p,
                openmode m = std::ios_base::in | std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     void open (std::string const & p,
                openmode m = std::ios_base::in | std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 #if defined(LOG4CPLUS_HELPERS_WIN32_FSTREAM_HAS_FILESYSTEM)
     void open (std::filesystem::path const & p,
                openmode m = std::ios_base::in | std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 };
 
@@ -1600,69 +668,48 @@ class basic_win32_ofstream
     using filebuf_type = typename base::filebuf_type;
     using openmode = typename base::openmode;
 
-    basic_win32_ofstream () : base () {
-    }
+    basic_win32_ofstream () : base () { __builtin_trap() /* STUB: not implemented */; }
 
     explicit basic_win32_ofstream (
         wchar_t const * p, openmode m = std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 
     explicit basic_win32_ofstream (
         char const * p, openmode m = std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 
     explicit basic_win32_ofstream (
         std::wstring const & p, openmode m = std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 
     explicit basic_win32_ofstream (
         std::string const & p, openmode m = std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 #if defined(LOG4CPLUS_HELPERS_WIN32_FSTREAM_HAS_FILESYSTEM)
     explicit basic_win32_ofstream (
         std::filesystem::path const & p, openmode m = std::ios_base::out,
         win32_open_options const & o = win32_open_options ())
-        : base () {
-        open (p, m, o);
-    }
+        : base () { __builtin_trap() /* STUB: not implemented */; }
 #endif
     void open (wchar_t const * p, openmode m = std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m | std::ios_base::out, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     void open (char const * p, openmode m = std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m | std::ios_base::out, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     void open (std::wstring const & p, openmode m = std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m | std::ios_base::out, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 
     void open (std::string const & p, openmode m = std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m | std::ios_base::out, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 #if defined(LOG4CPLUS_HELPERS_WIN32_FSTREAM_HAS_FILESYSTEM)
     void open (std::filesystem::path const & p,
                openmode m = std::ios_base::out,
-               win32_open_options const & o = win32_open_options ()) {
-        this->open_file (p, m | std::ios_base::out, o);
-    }
+               win32_open_options const & o = win32_open_options ()) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 };
 

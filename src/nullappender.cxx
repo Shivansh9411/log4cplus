@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    nullappender.cxx
 // Created: 6/2003
@@ -36,6 +38,7 @@ NullAppender::NullAppender() = default;
 NullAppender::NullAppender(const helpers::Properties& properties)
 : Appender(properties)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -54,6 +57,7 @@ NullAppender::~NullAppender()
 void
 NullAppender::close()
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -67,6 +71,7 @@ NullAppender::close()
 void
 NullAppender::append(const spi::InternalLoggingEvent&)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

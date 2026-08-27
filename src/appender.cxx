@@ -1,3 +1,4 @@
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    appender.cxx
 // Created: 6/2001
@@ -54,7 +55,9 @@ ErrorHandler::~ErrorHandler() = default;
 
 OnlyOnceErrorHandler::OnlyOnceErrorHandler()
     : firstTime(true)
-{ }
+{
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 
 OnlyOnceErrorHandler::~OnlyOnceErrorHandler () = default;
@@ -63,10 +66,7 @@ OnlyOnceErrorHandler::~OnlyOnceErrorHandler () = default;
 void
 OnlyOnceErrorHandler::error(const log4cplus::tstring& err)
 {
-    if(firstTime) {
-        helpers::getLogLog().error(err);
-        firstTime = false;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -74,7 +74,7 @@ OnlyOnceErrorHandler::error(const log4cplus::tstring& err)
 void
 OnlyOnceErrorHandler::reset()
 {
-    firstTime = true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -95,6 +95,7 @@ Appender::Appender()
 #endif
    closed(false)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -110,108 +111,7 @@ Appender::Appender(const log4cplus::helpers::Properties & properties)
 #endif
     , closed(false)
 {
-    if(properties.exists( LOG4CPLUS_TEXT("layout") ))
-    {
-        log4cplus::tstring const & factoryName
-            = properties.getProperty( LOG4CPLUS_TEXT("layout") );
-        spi::LayoutFactory* factory
-            = spi::getLayoutFactoryRegistry().get(factoryName);
-        if (factory == nullptr) {
-            helpers::getLogLog().error(
-                LOG4CPLUS_TEXT("Cannot find LayoutFactory: \"")
-                + factoryName
-                + LOG4CPLUS_TEXT("\""), true);
-            std::unreachable();
-        }
-
-        helpers::Properties layoutProperties =
-                properties.getPropertySubset( LOG4CPLUS_TEXT("layout.") );
-        try {
-            std::unique_ptr<Layout> newLayout(factory->createObject(layoutProperties));
-            if (newLayout == nullptr) {
-                helpers::getLogLog().error(
-                    LOG4CPLUS_TEXT("Failed to create Layout: ")
-                    + factoryName, true);
-                std::unreachable();
-            }
-            else {
-                layout = std::move(newLayout);
-            }
-        }
-        catch(std::exception const & e) {
-            helpers::getLogLog().error(
-                LOG4CPLUS_TEXT("Error while creating Layout: ")
-                + LOG4CPLUS_C_STR_TO_TSTRING(e.what()), true);
-            std::unreachable();
-        }
-
-    }
-
-    // Support for appender.Threshold in properties configuration file
-    if(properties.exists(LOG4CPLUS_TEXT("Threshold"))) {
-        tstring tmp = properties.getProperty(LOG4CPLUS_TEXT("Threshold"));
-        tmp = log4cplus::helpers::toUpper(tmp);
-        threshold = log4cplus::getLogLevelManager().fromString(tmp);
-    }
-
-    // Configure the filters
-    helpers::Properties filterProps
-        = properties.getPropertySubset( LOG4CPLUS_TEXT("filters.") );
-    unsigned filterCount = 0;
-    tstring filterName;
-    while (filterProps.exists(
-        filterName = helpers::convertIntegerToString (++filterCount)))
-    {
-        tstring const & factoryName = filterProps.getProperty(filterName);
-        spi::FilterFactory* factory
-            = spi::getFilterFactoryRegistry().get(factoryName);
-
-        if(! factory)
-        {
-            helpers::getLogLog().error(
-                LOG4CPLUS_TEXT("Appender::ctor()- Cannot find FilterFactory: ")
-                + factoryName, true);
-            std::unreachable();
-        }
-        spi::FilterPtr tmpFilter = factory->createObject (
-            filterProps.getPropertySubset(filterName + LOG4CPLUS_TEXT(".")));
-        if (! tmpFilter)
-        {
-            helpers::getLogLog().error(
-                LOG4CPLUS_TEXT("Appender::ctor()- Failed to create filter: ")
-                + filterName, true);
-            std::unreachable();
-        }
-        addFilter (std::move (tmpFilter));
-    }
-
-    // Deal with file locking settings.
-    properties.getBool (useLockFile, LOG4CPLUS_TEXT("UseLockFile"));
-    if (useLockFile)
-    {
-        tstring const & lockFileName
-            = properties.getProperty (LOG4CPLUS_TEXT ("LockFile"));
-        if (! lockFileName.empty ())
-        {
-            try
-            {
-                lockFile = std::make_unique<helpers::LockFile> (lockFileName);
-            }
-            catch (std::runtime_error const &)
-            {
-                return;
-            }
-        }
-        else
-        {
-            helpers::getLogLog ().debug (
-                LOG4CPLUS_TEXT (
-                    "UseLockFile is true but LockFile is not specified"));
-        }
-    }
-
-    // Deal with asynchronous append flag.
-    properties.getBool (async, LOG4CPLUS_TEXT("AsyncAppend"));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -236,39 +136,19 @@ Appender::~Appender()
 void
 Appender::waitToFinishAsyncLogging()
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED) \
-    && defined (LOG4CPLUS_ENABLE_THREAD_POOL)
-    if (async)
-    {
-        // When async flag is true we might have some logging still in flight
-        // on thread pool threads. Wait for them to finish.
-
-        std::unique_lock<std::mutex> lock (in_flight_mutex);
-        in_flight_condition.wait (lock,
-            [&] { return this->in_flight == 0; });
-    }
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 void
 Appender::destructorImpl()
 {
-    // An appender might be closed then destroyed. There is no point
-    // in closing twice. It can actually be a wrong thing to do, e.g.,
-    // files get rolled more than once.
-    if (closed)
-        return;
-
-    waitToFinishAsyncLogging ();
-
-    close();
-    closed = true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 bool Appender::isClosed() const
 {
-    return closed;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -276,15 +156,7 @@ bool Appender::isClosed() const
 void
 Appender::subtract_in_flight ()
 {
-#if defined (LOG4CPLUS_ENABLE_THREAD_POOL)
-    std::size_t const prev = std::atomic_fetch_sub_explicit (&in_flight,
-        1zu, std::memory_order_acq_rel);
-    if (prev == 1)
-    {
-        std::unique_lock<std::mutex> lock (in_flight_mutex);
-        in_flight_condition.notify_all ();
-    }
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #endif
@@ -298,117 +170,35 @@ void enqueueAsyncDoAppend (SharedAppenderPtr const & appender,
 void
 Appender::doAppend(const log4cplus::spi::InternalLoggingEvent& event)
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED) \
-    && defined (LOG4CPLUS_ENABLE_THREAD_POOL)
-    if (async)
-    {
-        event.gatherThreadSpecificData ();
-
-        std::atomic_fetch_add_explicit (&in_flight, 1zu,
-            std::memory_order_relaxed);
-
-        try
-        {
-            enqueueAsyncDoAppend (SharedAppenderPtr (this), event);
-        }
-        catch (...)
-        {
-            subtract_in_flight ();
-            throw;
-        }
-    }
-    else
-#endif
-        syncDoAppend (event);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Appender::asyncDoAppend(const log4cplus::spi::InternalLoggingEvent& event)
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED) \
-    && defined (LOG4CPLUS_ENABLE_THREAD_POOL)
-    struct handle_in_flight
-    {
-        Appender * const app;
-
-        explicit
-        handle_in_flight (Appender * app_)
-            : app (app_)
-        { }
-
-        ~handle_in_flight ()
-        {
-            app->subtract_in_flight ();
-        }
-    };
-
-    handle_in_flight guard (this);
-#endif
-
-    syncDoAppend (event);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Appender::syncDoAppend(const log4cplus::spi::InternalLoggingEvent& event)
 {
-    thread::MutexGuard guard (access_mutex);
-
-    if(closed) {
-        helpers::getLogLog().error(
-            LOG4CPLUS_TEXT("Attempted to append to closed appender named [")
-            + name
-            + LOG4CPLUS_TEXT("]."));
-        return;
-    }
-
-    // Check appender's threshold logging level.
-
-    if (! isAsSevereAsThreshold(event.getLogLevel()))
-        return;
-
-    // Evaluate filters attached to this appender.
-
-    if (checkFilter(filter.get(), event) == spi::FilterResult::DENY)
-        return;
-
-    // Lock system wide lock.
-
-    helpers::LockFileGuard lfguard;
-    if (useLockFile && lockFile.get ())
-    {
-        try
-        {
-            lfguard.attach_and_lock (*lockFile);
-        }
-        catch (std::runtime_error const &)
-        {
-            return;
-        }
-    }
-
-    // Finally append given event.
-
-    append(event);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 tstring &
 Appender::formatEvent (const spi::InternalLoggingEvent& event) const
 {
-    internal::appender_sratch_pad & appender_sp = internal::get_appender_sp ();
-    detail::clear_tostringstream (appender_sp.oss);
-    layout->formatAndAppend(appender_sp.oss, event);
-    appender_sp.str = appender_sp.oss.str();
-    return appender_sp.str;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 log4cplus::tstring
 Appender::getName()
 {
-    return name;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -416,14 +206,14 @@ Appender::getName()
 void
 Appender::setName(const log4cplus::tstring& n)
 {
-    this->name = n;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 ErrorHandler*
 Appender::getErrorHandler()
 {
-    return errorHandler.get();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -431,18 +221,7 @@ Appender::getErrorHandler()
 void
 Appender::setErrorHandler(std::unique_ptr<ErrorHandler> eh)
 {
-    if (! eh)
-    {
-        // We do not throw exception here since the cause is probably a
-        // bad config file.
-        helpers::getLogLog().warn(
-            LOG4CPLUS_TEXT("You have tried to set a null error-handler."));
-        return;
-    }
-
-    thread::MutexGuard guard (access_mutex);
-
-    this->errorHandler = std::move(eh);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -450,9 +229,7 @@ Appender::setErrorHandler(std::unique_ptr<ErrorHandler> eh)
 void
 Appender::setLayout(std::unique_ptr<Layout> lo)
 {
-    thread::MutexGuard guard (access_mutex);
-
-    this->layout = std::move(lo);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -460,42 +237,28 @@ Appender::setLayout(std::unique_ptr<Layout> lo)
 Layout*
 Appender::getLayout()
 {
-    thread::MutexGuard guard (access_mutex);
-
-    return layout.get();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Appender::setFilter(log4cplus::spi::FilterPtr f)
 {
-    thread::MutexGuard guard (access_mutex);
-
-    filter = std::move (f);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 log4cplus::spi::FilterPtr
 Appender::getFilter() const
 {
-    thread::MutexGuard guard (access_mutex);
-
-    return filter;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 Appender::addFilter (log4cplus::spi::FilterPtr f)
 {
-    thread::MutexGuard guard (access_mutex);
-
-    log4cplus::spi::FilterPtr filterChain = getFilter ();
-    if (filterChain)
-        filterChain->appendFilter (std::move (f));
-    else
-        filterChain = std::move (f);
-
-    setFilter (filterChain);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -503,8 +266,7 @@ void
 Appender::addFilter (std::function<
     spi::FilterResult (const spi::InternalLoggingEvent &)> filterFunction)
 {
-    addFilter (
-        spi::FilterPtr (new spi::FunctionFilter (std::move (filterFunction))));
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

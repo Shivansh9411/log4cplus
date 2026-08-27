@@ -72,57 +72,25 @@ struct iconv_handle
 {
     iconv_handle (char const * to, char const * from)
         : handle (iconv_open (to, from))
-    {
-        if (handle == iconv_error_handle)
-        {
-            std::ostringstream oss;
-            oss << "iconv_open(" << to << ", " << from << ") failed: " << errno;
-            std::cerr << oss.str () << std::endl;
-            throw std::runtime_error (oss.str ().c_str ());
-        }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     ~iconv_handle ()
-    {
-        try
-        {
-            if (handle != iconv_error_handle)
-            {
-                int ret = iconv_close (handle);
-                if (ret == -1)
-                {
-                    std::ostringstream oss;
-                    oss << "iconv_close failed: " << errno;
-                    std::cerr << oss.str () << std::endl;
-                    throw std::runtime_error (oss.str ().c_str ());
-                }
-            }
-        }
-        catch (std::runtime_error const &)
-        { }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     size_t
     call_iconv (iconv_func_type_1 iconv_func, char * * inbuf,
         size_t * inbytesleft, char * * outbuf, size_t * outbytesleft)
-    {
-        return iconv_func (handle, inbuf, inbytesleft, outbuf, outbytesleft);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     size_t
     call_iconv (iconv_func_type_2 iconv_func, char * * inbuf,
         size_t * inbytesleft, char * * outbuf, size_t * outbytesleft)
-    {
-        return iconv_func (handle, const_cast<const char * *>(inbuf),
-            inbytesleft, outbuf, outbytesleft);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     size_t
     do_iconv (char * * inbuf, size_t * inbytesleft, char * * outbuf,
         size_t * outbytesleft)
-    {
-        return call_iconv (iconv, inbuf, inbytesleft, outbuf, outbytesleft);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     iconv_t handle;
 };
@@ -157,70 +125,7 @@ static
 void
 iconv_conv (std::basic_string<DestType> & result, char const * destenc,
     SrcType const * src, std::size_t size, char const * srcenc)
-{
-    iconv_handle cvt (destenc, srcenc);
-    if (cvt.handle == iconv_error_handle)
-    {
-        // TODO: Better error handling.
-        result.resize (0);
-        return;
-    }
-
-    typedef DestType outbuf_type;
-    typedef SrcType inbuf_type;
-
-    std::size_t result_size = size + size / 3 + 1;
-    result.resize (result_size);
-
-    char * inbuf = const_cast<char *>(reinterpret_cast<char const *>(src));
-    std::size_t inbytesleft = size * sizeof (inbuf_type);
-
-    char * outbuf = reinterpret_cast<char *>(&result[0]);
-    std::size_t outbytesleft = result_size * sizeof (outbuf_type);
-
-    std::size_t res;
-    std::size_t const error_retval = static_cast<std::size_t>(-1);
-
-    while (inbytesleft != 0)
-    {
-        res = cvt.do_iconv (&inbuf, &inbytesleft, &outbuf, &outbytesleft);
-        if (res == error_retval)
-        {
-            switch (errno)
-            {
-            case EILSEQ:
-            case EINVAL:
-                if (outbytesleft >= sizeof (outbuf_type))
-                {
-                    if (inbytesleft > 0)
-                    {
-                        ++inbuf;
-                        inbytesleft -= sizeof (inbuf_type);
-                    }
-
-                    *outbuf = question_mark<outbuf_type>::value;
-                    ++outbuf;
-                    outbytesleft -= sizeof (outbuf_type);
-
-                    continue;
-                }
-
-                [[fallthrough]];
-
-            case E2BIG:;
-                [[fallthrough]];
-            }
-
-            std::size_t const outbuf_index = result_size;
-            result_size *= 2;
-            result.resize (result_size);
-            outbuf = reinterpret_cast<char *>(&result[0] + outbuf_index);
-            outbytesleft = (result_size - outbuf_index) * sizeof (outbuf_type);
-        }
-        else
-            result.resize (result_size - outbytesleft / sizeof (outbuf_type));
-    }
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 } // namespace
@@ -228,58 +133,32 @@ iconv_conv (std::basic_string<DestType> & result, char const * destenc,
 
 std::string
 tostring (const std::wstring_view & src)
-{
-    std::string ret;
-    iconv_conv (ret, "UTF-8", src.data (), src.size (), "WCHAR_T");
-    return ret;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 std::string
 tostring (const std::wstring & src)
-{
-    std::string ret;
-    iconv_conv (ret, "UTF-8", src.c_str (), src.size (), "WCHAR_T");
-    return ret;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 std::string
 tostring (wchar_t const * src)
-{
-    assert (src);
-    std::string ret;
-    iconv_conv (ret, "UTF-8", src, std::wcslen (src), "WCHAR_T");
-    return ret;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 std::wstring
 towstring (const std::string_view& src)
-{
-    std::wstring ret;
-    iconv_conv (ret, "WCHAR_T", src.data (), src.size (), "UTF-8");
-    return ret;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 std::wstring
 towstring (const std::string& src)
-{
-    std::wstring ret;
-    iconv_conv (ret, "WCHAR_T", src.c_str (), src.size (), "UTF-8");
-    return ret;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 std::wstring
 towstring (char const * src)
-{
-    assert (src);
-    std::wstring ret;
-    iconv_conv (ret, "WCHAR_T", src, std::strlen (src), "UTF-8");
-    return ret;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 } // namespace helpers

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    consoleappender.cxx
 // Created: 6/2001
@@ -45,7 +47,7 @@ extern log4cplus::thread::Mutex const & getConsoleOutputMutex ();
 log4cplus::thread::Mutex const &
 ConsoleAppender::getOutputMutex ()
 {
-    return helpers::getConsoleOutputMutex ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -59,6 +61,7 @@ ConsoleAppender::ConsoleAppender(bool logToStdErr_,
   immediateFlush(immediateFlush_),
   locale(nullptr)
 {
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -69,15 +72,7 @@ ConsoleAppender::ConsoleAppender(const helpers::Properties & properties)
   immediateFlush(false),
   locale(nullptr)
 {
-    properties.getBool (logToStdErr, LOG4CPLUS_TEXT("logToStdErr"));
-    properties.getBool (immediateFlush, LOG4CPLUS_TEXT("ImmediateFlush"));
-
-    tstring localeName;
-    if (properties.getString(localeName, LOG4CPLUS_TEXT("Locale"))) {
-        locale = std::make_unique<std::locale>(internal::get_locale_by_name(localeName));
-        // we need to flash immediately if non-default locale is used
-        immediateFlush = true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -96,9 +91,7 @@ ConsoleAppender::~ConsoleAppender()
 void 
 ConsoleAppender::close()
 {
-    helpers::getLogLog().debug(
-        LOG4CPLUS_TEXT("Entering ConsoleAppender::close().."));
-    closed = true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -110,22 +103,7 @@ ConsoleAppender::close()
 void
 ConsoleAppender::append(const spi::InternalLoggingEvent& event)
 {
-    thread::MutexGuard guard (getOutputMutex ());
-
-    tostream& output = (logToStdErr ? tcerr : tcout);
-
-    std::locale cur_loc;
-    if (locale != nullptr) {
-        cur_loc = output.getloc();
-        output.imbue(*locale);
-    }
-    layout->formatAndAppend(output, event);
-    if(immediateFlush) {
-        output.flush();
-    }
-    if (locale != nullptr) {
-        output.imbue(cur_loc);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

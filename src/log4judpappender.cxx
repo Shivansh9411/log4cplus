@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    log4judpappender.cxx
 // Created: 7/2012
@@ -46,11 +48,7 @@ namespace
 static inline bool
 is_control (tchar ch)
 {
-#if defined (UNICODE)
-    return !! std::iswcntrl (std::char_traits<tchar>::to_int_type (ch));
-#else
-    return !! std::iscntrl (std::char_traits<tchar>::to_int_type (ch));
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -59,49 +57,7 @@ static
 void
 output_xml_escaped (tostream & os, tstring const & str)
 {
-    for (tchar ch : str)
-    {
-        switch (ch)
-        {
-        case LOG4CPLUS_TEXT ('<'):
-            os << LOG4CPLUS_TEXT ("&lt;");
-            break;
-
-        case LOG4CPLUS_TEXT ('>'):
-            os << LOG4CPLUS_TEXT ("&gt;");
-            break;
-
-        case LOG4CPLUS_TEXT ('&'):
-            os << LOG4CPLUS_TEXT ("&amp;");
-            break;
-
-        case LOG4CPLUS_TEXT ('\''):
-            os << LOG4CPLUS_TEXT ("&apos;");
-            break;
-
-        case LOG4CPLUS_TEXT ('"'):
-            os << LOG4CPLUS_TEXT ("&quot;");
-            break;
-
-        default:
-            if (is_control (ch))
-            {
-                tchar const prev_fill = os.fill ();
-                std::ios_base::fmtflags const prev_flags = os.flags ();
-                os.flags (std::ios_base::hex | std::ios_base::right);
-                os.fill (LOG4CPLUS_TEXT ('0'));
-
-                os << std::setw (0) << LOG4CPLUS_TEXT ("&#x")
-                    << std::setw (2) << std::char_traits<tchar>::to_int_type (ch)
-                    << std::setw (0) << LOG4CPLUS_TEXT (";");
-
-                os.fill (prev_fill);
-                os.flags (prev_flags);
-            }
-            else
-                os.put (ch);
-        }
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -110,7 +66,9 @@ struct outputXMLEscaped
 {
     explicit outputXMLEscaped (tstring const & s)
         : str (s)
-    { }
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     tstring const & str;
 };
@@ -121,8 +79,7 @@ static
 tostream &
 operator << (tostream & os, outputXMLEscaped const & x)
 {
-    output_xml_escaped (os, x.str);
-    return os;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -138,8 +95,7 @@ Log4jUdpAppender::Log4jUdpAppender(const tstring& host_, int port_, bool ipv6_)
     , port(port_)
     , ipv6(ipv6_)
 {
-    layout = std::make_unique<PatternLayout> (LOG4CPLUS_TEXT ("%m"));
-    openSocket();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -148,12 +104,7 @@ Log4jUdpAppender::Log4jUdpAppender(const helpers::Properties & properties)
     : Appender(properties)
     , port(5000)
 {
-    host = properties.getProperty( LOG4CPLUS_TEXT("host"),
-        LOG4CPLUS_TEXT ("localhost") );
-    properties.getInt (port, LOG4CPLUS_TEXT ("port"));
-    properties.getBool (ipv6, LOG4CPLUS_TEXT ("IPv6"));
-
-    openSocket();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -172,11 +123,7 @@ Log4jUdpAppender::~Log4jUdpAppender()
 void
 Log4jUdpAppender::close()
 {
-    helpers::getLogLog().debug(
-        LOG4CPLUS_TEXT("Entering Log4jUdpAppender::close()..."));
-
-    socket.close();
-    closed = true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -188,72 +135,13 @@ Log4jUdpAppender::close()
 void
 Log4jUdpAppender::openSocket()
 {
-    if(!socket.isOpen()) {
-        socket = helpers::Socket(host, port, true, ipv6);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 void
 Log4jUdpAppender::append(const spi::InternalLoggingEvent& event)
 {
-    if(!socket.isOpen()) {
-        openSocket();
-        if(!socket.isOpen()) {
-            helpers::getLogLog().error(
-                LOG4CPLUS_TEXT("Log4jUdpAppender::append()")
-                LOG4CPLUS_TEXT("- Cannot connect to server"));
-            return;
-        }
-    }
-
-    tstring & str = formatEvent (event);
-
-    internal::appender_sratch_pad & appender_sp
-        = internal::get_appender_sp ();
-    tostringstream & buffer = appender_sp.oss;
-    detail::clear_tostringstream (buffer);
-
-    buffer << LOG4CPLUS_TEXT("<log4j:event logger=\"")
-           << outputXMLEscaped (event.getLoggerName())
-           << LOG4CPLUS_TEXT("\" level=\"")
-           // TODO: Some escaping of special characters is needed here.
-           << outputXMLEscaped (getLogLevelManager()
-               .toString(event.getLogLevel()))
-           << LOG4CPLUS_TEXT("\" timestamp=\"")
-           << helpers::getFormattedTime(LOG4CPLUS_TEXT("%s%q"),
-               event.getTimestamp())
-           << LOG4CPLUS_TEXT("\" thread=\"") << event.getThread()
-           << LOG4CPLUS_TEXT("\">")
-
-           << LOG4CPLUS_TEXT("<log4j:message>")
-           // TODO: Some escaping of special characters is needed here.
-           << outputXMLEscaped (str)
-           << LOG4CPLUS_TEXT("</log4j:message>")
-
-           << LOG4CPLUS_TEXT("<log4j:NDC>")
-           // TODO: Some escaping of special characters is needed here.
-           << outputXMLEscaped (event.getNDC())
-           << LOG4CPLUS_TEXT("</log4j:NDC>")
-
-           << LOG4CPLUS_TEXT("<log4j:locationInfo class=\"\" file=\"")
-           // TODO: Some escaping of special characters is needed here.
-           << outputXMLEscaped (event.getFile())
-           << LOG4CPLUS_TEXT("\" method=\"")
-           << outputXMLEscaped (event.getFunction())
-           << LOG4CPLUS_TEXT("\" line=\"")
-           << event.getLine()
-           << LOG4CPLUS_TEXT("\"/>")
-           << LOG4CPLUS_TEXT("</log4j:event>");
-
-    appender_sp.chstr = LOG4CPLUS_TSTRING_TO_STRING (buffer.str ());
-
-    bool ret = socket.write(appender_sp.chstr);
-    if (!ret)
-    {
-        helpers::getLogLog().error(
-            LOG4CPLUS_TEXT(
-                "Log4jUdpAppender::append()- Cannot write to server"));
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 } // namespace log4cplus

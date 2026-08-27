@@ -45,8 +45,7 @@ SocketAppender::SocketAppender(const tstring& host_,
     , serverName(serverName_)
     , ipv6(ipv6_)
 {
-    openSocket();
-    initConnector ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -55,13 +54,7 @@ SocketAppender::SocketAppender(const helpers::Properties & properties)
  : Appender(properties),
    port(9998)
 {
-    host = properties.getProperty( LOG4CPLUS_TEXT("host") );
-    properties.getUInt (port, LOG4CPLUS_TEXT("port"));
-    serverName = properties.getProperty( LOG4CPLUS_TEXT("ServerName") );
-    properties.getBool(ipv6, LOG4CPLUS_TEXT("IPv6"));
-
-    openSocket();
-    initConnector ();
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -80,15 +73,7 @@ SocketAppender::~SocketAppender()
 void
 SocketAppender::close()
 {
-    helpers::getLogLog().debug(
-        LOG4CPLUS_TEXT("Entering SocketAppender::close()..."));
-
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    connector->terminate ();
-#endif
-
-    socket.close();
-    closed = true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -100,72 +85,21 @@ SocketAppender::close()
 void
 SocketAppender::openSocket()
 {
-    if(!socket.isOpen()) {
-        socket = helpers::Socket(host, static_cast<unsigned short>(port), false, ipv6);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 SocketAppender::initConnector ()
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    connected = true;
-    connector = new helpers::ConnectorThread (*this);
-    connector->start ();
-#endif
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void
 SocketAppender::append(const spi::InternalLoggingEvent& event)
 {
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-    if (! connected)
-    {
-        connector->trigger ();
-        return;
-    }
-
-#else
-    if(!socket.isOpen()) {
-        openSocket();
-        if(!socket.isOpen()) {
-            helpers::getLogLog().error(
-                LOG4CPLUS_TEXT(
-                    "SocketAppender::append()- Cannot connect to server"));
-            return;
-        }
-    }
-#endif
-
-    helpers::SocketBuffer msgBuffer(LOG4CPLUS_MAX_MESSAGE_SIZE
-        - sizeof (unsigned int));
-
-    try
-    {
-        convertToBuffer (msgBuffer, event, serverName);
-    }
-    catch (std::runtime_error const &)
-    {
-        return;
-    }
-
-    helpers::SocketBuffer buffer(sizeof(unsigned int));
-    buffer.appendInt(static_cast<unsigned>(msgBuffer.getSize()));
-
-    bool ret = helpers::Socket::write(socket, buffer, msgBuffer);
-    if (! ret)
-    {
-        helpers::getLogLog().error(
-            LOG4CPLUS_TEXT(
-                "SocketAppender::append()- Write failed"));
-
-#if ! defined (LOG4CPLUS_SINGLE_THREADED)
-        connected = false;
-        connector->trigger ();
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -173,28 +107,27 @@ SocketAppender::append(const spi::InternalLoggingEvent& event)
 thread::Mutex const &
 SocketAppender::ctcGetAccessMutex () const
 {
-    return access_mutex;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 helpers::Socket &
 SocketAppender::ctcGetSocket ()
 {
-    return socket;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 helpers::Socket
 SocketAppender::ctcConnect ()
 {
-    return helpers::Socket (host, static_cast<unsigned short>(port), false,
-        ipv6);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 void
 SocketAppender::ctcSetConnected ()
 {
-    connected = true;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 #endif
@@ -213,66 +146,14 @@ convertToBuffer(SocketBuffer & buffer,
     const spi::InternalLoggingEvent& event,
     const tstring& serverName)
 {
-    buffer.appendByte(LOG4CPLUS_MESSAGE_VERSION);
-#ifndef UNICODE
-    buffer.appendByte(1);
-#else
-    buffer.appendByte(2);
-#endif
-
-    buffer.appendString(serverName);
-    buffer.appendString(event.getLoggerName());
-    buffer.appendInt(event.getLogLevel());
-    buffer.appendString(event.getNDC());
-    buffer.appendString(event.getMessage());
-    buffer.appendString(event.getThread());
-    buffer.appendInt(
-        static_cast<unsigned int>(to_time_t (event.getTimestamp())));
-    buffer.appendInt(
-        static_cast<unsigned int>(microseconds_part(event.getTimestamp())));
-    buffer.appendString(event.getFile());
-    buffer.appendInt(event.getLine());
-    buffer.appendString(event.getFunction());
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 spi::InternalLoggingEvent
 readFromBuffer(SocketBuffer& buffer)
 {
-    unsigned char msgVersion = buffer.readByte();
-    if(msgVersion != LOG4CPLUS_MESSAGE_VERSION) {
-        LogLog * loglog = LogLog::getLogLog();
-        loglog->warn(LOG4CPLUS_TEXT("readFromBuffer() received socket message with an invalid version"));
-    }
-
-    unsigned char sizeOfChar = buffer.readByte();
-
-    tstring serverName = buffer.readString(sizeOfChar);
-    tstring loggerName = buffer.readString(sizeOfChar);
-    LogLevel ll = buffer.readInt();
-    tstring ndc = buffer.readString(sizeOfChar);
-    if(! serverName.empty ()) {
-        if(ndc.empty ()) {
-            ndc = serverName;
-        }
-        else {
-            ndc = serverName + LOG4CPLUS_TEXT(" - ") + ndc;
-        }
-    }
-    tstring message = buffer.readString(sizeOfChar);
-    tstring thread = buffer.readString(sizeOfChar);
-    long sec = buffer.readInt();
-    long usec = buffer.readInt();
-    tstring file = buffer.readString(sizeOfChar);
-    int line = buffer.readInt();
-    tstring function = buffer.readString(sizeOfChar);
-
-    // TODO: Pass MDC through.
-    spi::InternalLoggingEvent ev (loggerName, ll, ndc,
-        MappedDiagnosticContextMap (), message, thread, internal::empty_str,
-        from_time_t (sec) + chrono::microseconds (usec), file,
-        line, function);
-    return ev;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 

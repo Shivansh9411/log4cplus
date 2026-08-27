@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 // Module:  Log4CPLUS
 // File:    rootlogger.cxx
 // Created: 4/2003
@@ -33,7 +35,7 @@ namespace log4cplus::spi {
 RootLogger::RootLogger(Hierarchy& h, LogLevel loglevel)
 : LoggerImpl(LOG4CPLUS_TEXT("root"), h)
 {
-    setLogLevel(loglevel);
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
@@ -45,20 +47,14 @@ RootLogger::RootLogger(Hierarchy& h, LogLevel loglevel)
 LogLevel 
 RootLogger::getChainedLogLevel() const
 {
-    return ll;
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
 void 
 RootLogger::setLogLevel(LogLevel loglevel)
 {
-    if(loglevel == NOT_SET_LOG_LEVEL) {
-        helpers::getLogLog().error(
-            LOG4CPLUS_TEXT("You have tried to set NOT_SET_LOG_LEVEL to root."));
-    }
-    else {
-        LoggerImpl::setLogLevel(loglevel);
-    }
+    __builtin_trap() /* STUB: not implemented */;
 }
 
 
